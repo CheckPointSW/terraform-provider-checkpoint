@@ -283,13 +283,13 @@ func readGaiaSyslog(d *schema.ResourceData, m interface{}) error {
     }
     if block, ok := syslog["tls-configuration"].(map[string]interface{}); ok {
         tlsconfiguration := make(map[string]interface{})
-        if value, exists := block["ca-certification"]; exists && value != nil {
+        if value, exists := block["ca_certification"]; exists && value != nil {
             tlsconfiguration["ca_certification"] = fmt.Sprintf("%v", value)
         }
-        if value, exists := block["private-key"]; exists && value != nil {
+        if value, exists := block["private_key"]; exists && value != nil {
             tlsconfiguration["private_key"] = fmt.Sprintf("%v", value)
         }
-        if value, exists := block["public-key"]; exists && value != nil {
+        if value, exists := block["public_key"]; exists && value != nil {
             tlsconfiguration["public_key"] = fmt.Sprintf("%v", value)
         }
         _ = d.Set("tls_configuration", []interface{}{tlsconfiguration})
@@ -453,4 +453,4 @@ func deleteGaiaSyslog(d *schema.ResourceData, m interface{}) error {
         return nil
     }
 
-    
+

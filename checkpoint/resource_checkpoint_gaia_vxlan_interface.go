@@ -391,7 +391,9 @@ func readGaiaVxlanInterface(d *schema.ResourceData, m interface{}) error {
         }
     }
     if v, exists := vxlanInterface["mtu"]; exists {
-        _ = d.Set("mtu", fmt.Sprintf("%v", v))
+        if n, ok := toInt(v); ok {
+            _ = d.Set("mtu", n)
+        }
     }
     if v, exists := vxlanInterface["ipv4-address"]; exists {
         _val := fmt.Sprintf("%v", v)
@@ -401,7 +403,9 @@ func readGaiaVxlanInterface(d *schema.ResourceData, m interface{}) error {
         _ = d.Set("ipv4_address", _val)
     }
     if v, exists := vxlanInterface["ipv4-mask-length"]; exists {
-        _ = d.Set("ipv4_mask_length", fmt.Sprintf("%v", v))
+        if n, ok := toInt(v); ok {
+            _ = d.Set("ipv4_mask_length", n)
+        }
     }
     if v, exists := vxlanInterface["name"]; exists {
         _ = d.Set("name", fmt.Sprintf("%v", v))
@@ -431,13 +435,21 @@ func readGaiaVxlanInterface(d *schema.ResourceData, m interface{}) error {
         _ = d.Set("ipv6_address", _val)
     }
     if v, exists := vxlanInterface["ipv6-mask-length"]; exists {
-        _ = d.Set("ipv6_mask_length", fmt.Sprintf("%v", v))
+        if n, ok := toInt(v); ok {
+            _ = d.Set("ipv6_mask_length", n)
+        }
     }
     if v, exists := vxlanInterface["ipv6-local-link-address"]; exists {
-        _ = d.Set("ipv6_local_link_address", fmt.Sprintf("%v", v))
+        address := fmt.Sprintf("%v", v)
+        if strings.HasPrefix(address, "Not") {
+            address = ""
+        }
+        _ = d.Set("ipv6_local_link_address", address)
     }
     if v, exists := vxlanInterface["virtual-system-id"]; exists {
-        _ = d.Set("virtual_system_id", fmt.Sprintf("%v", v))
+        if n, ok := toInt(v); ok {
+            _ = d.Set("virtual_system_id", n)
+        }
     }
     d.SetId(d.Id())
     return nil

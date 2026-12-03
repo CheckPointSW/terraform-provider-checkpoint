@@ -192,7 +192,8 @@ func readGaiaTimeAndDate(d *schema.ResourceData, m interface{}) error {
 
     log.Println("Read TimeAndDate - Show JSON = ", safeCopyMap(timeAndDate))
 
-    if v, exists := timeAndDate["date"]; exists {
+    // Import must not turn the observed date into an unmanaged write setting.
+    if v, exists := timeAndDate["date"]; exists && d.Get("date") != "" {
         if s, ok := v.(string); ok {
             if len(s) == 10 && s[2] == '-' && s[5] == '-' {
                 s = s[6:10] + "-" + s[3:5] + "-" + s[0:2]
@@ -290,4 +291,4 @@ func deleteGaiaTimeAndDate(d *schema.ResourceData, m interface{}) error {
         return nil
     }
 
-    
+

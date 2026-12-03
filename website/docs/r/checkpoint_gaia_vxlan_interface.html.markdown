@@ -15,12 +15,22 @@ This resource allows you to execute Check Point Vxlan Interface.
 
 ```hcl
 resource "checkpoint_gaia_vxlan_interface" "example" {
+  name              = "vxlan100"
   vxlan_id          = 100
   member_of         = "eth0"
   remote_ip_address = "10.0.0.1"
+  destination_port  = 4789
+  mtu               = 1450
+  ipv6_autoconfig   = false
   comments          = "example vxlan tunnel"
 }
 ```
+
+This example uses an MTU of `1450` with a parent interface MTU of `1500`.
+Choose an MTU accepted by Gaia for the parent interface. When setting `mtu`
+during creation, also specify the matching interface `name` (`vxlan<vxlan_id>`).
+Setting the optional defaults explicitly avoids a later plan proposing to remove
+values returned by Gaia, including the destination port, which forces replacement.
 
 ## Argument Reference
 
@@ -65,16 +75,18 @@ The following arguments are supported:
 
 ## Import
 
-Use the existing resource's `name` as the import ID.
+Use the existing interface's `name`, such as `vxlan100`, as the import ID, not
+the numeric VXLAN identifier (`100`). When creating an interface, the provider
+derives its name as `vxlan<vxlan_id>` if the name is omitted.
 
 ```shell
-terraform import checkpoint_gaia_vxlan_interface.example 'myname'
+terraform import checkpoint_gaia_vxlan_interface.example 'vxlan100'
 ```
 
 To specify optional read context or filters (`virtual_system_id`, `member_id`), use a JSON object with Terraform attribute names and include all required lookup fields.
 
 ```shell
-terraform import checkpoint_gaia_vxlan_interface.example '{"name":"myname","member_id":"1_1"}'
+terraform import checkpoint_gaia_vxlan_interface.example '{"name":"vxlan100","member_id":"1_1"}'
 ```
 
 IDs beginning with `{` must use the JSON-object form; JSON syntax is reserved for structured import IDs.

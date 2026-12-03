@@ -225,29 +225,19 @@ func readGaiaIgmpInterface(d *schema.ResourceData, m interface{}) error {
         _ = d.Set("flags", fmt.Sprintf("%v", v))
     }
     if v, exists := igmpInterface["igmp-version"]; exists {
-        if n, ok := toInt(v); ok {
-            _ = d.Set("igmp_version", n)
-        }
+        _ = d.Set("igmp_version", fmt.Sprintf("%v", v))
     }
     if v, exists := igmpInterface["loss-robustness"]; exists {
-        if n, ok := toInt(v); ok {
-            _ = d.Set("loss_robustness", n)
-        }
+        _ = d.Set("loss_robustness", fmt.Sprintf("%v", v))
     }
     if v, exists := igmpInterface["query-interval"]; exists {
-        if n, ok := toInt(v); ok {
-            _ = d.Set("query_interval", n)
-        }
+        _ = d.Set("query_interval", fmt.Sprintf("%v", v))
     }
     if v, exists := igmpInterface["query-response-interval"]; exists {
-        if n, ok := toInt(v); ok {
-            _ = d.Set("query_response_interval", n)
-        }
+        _ = d.Set("query_response_interval", fmt.Sprintf("%v", v))
     }
     if v, exists := igmpInterface["last-member-query-interval"]; exists {
-        if n, ok := toInt(v); ok {
-            _ = d.Set("last_member_query_interval", n)
-        }
+        _ = d.Set("last_member_query_interval", fmt.Sprintf("%v", v))
     }
     if v, exists := igmpInterface["num-group-joins"]; exists {
         if n, ok := toInt(v); ok {

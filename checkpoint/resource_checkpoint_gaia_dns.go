@@ -276,7 +276,11 @@ func readGaiaDns(d *schema.ResourceData, m interface{}) error {
         case []interface{}:
             _ = d.Set("listening_interfaces", val)
         case string:
-            _ = d.Set("listening_interfaces", []interface{}{val})
+            if val == "" {
+                _ = d.Set("listening_interfaces", []interface{}{})
+            } else {
+                _ = d.Set("listening_interfaces", []interface{}{val})
+            }
         default:
             _ = d.Set("listening_interfaces", []interface{}{})
         }
@@ -378,4 +382,4 @@ func deleteGaiaDns(d *schema.ResourceData, m interface{}) error {
         return nil
     }
 
-    
+

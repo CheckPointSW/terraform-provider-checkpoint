@@ -219,9 +219,7 @@ func readGaiaTacacs(d *schema.ResourceData, m interface{}) error {
         }
     }
     if v, exists := tacacs["super-user-uid"]; exists {
-        if n, ok := toInt(v); ok {
-            _ = d.Set("super_user_uid", n)
-        }
+        _ = d.Set("super_user_uid", fmt.Sprintf("%v", v))
     }
     if v, exists := tacacs["servers"]; exists {
         if rawList, ok := v.([]interface{}); ok {

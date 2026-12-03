@@ -157,8 +157,11 @@ func readGaiaGrubPassword(d *schema.ResourceData, m interface{}) error {
 
     log.Println("Read GrubPassword - Show JSON = ", safeCopyMap(grubPassword))
 
-    if v, exists := grubPassword["password-hash"]; exists {
-        _ = d.Set("password_hash", fmt.Sprintf("%v", v))
+    // Keep an observed hash out of imported state unless it is already managed.
+    if _, managed := d.GetOk("password_hash"); managed {
+        if v, exists := grubPassword["password-hash"]; exists {
+            _ = d.Set("password_hash", fmt.Sprintf("%v", v))
+        }
     }
     if v, exists := grubPassword["member-id"]; exists {
         _ = d.Set("member_id", fmt.Sprintf("%v", v))
@@ -226,4 +229,4 @@ func deleteGaiaGrubPassword(d *schema.ResourceData, m interface{}) error {
         return nil
     }
 
-    
+

@@ -338,7 +338,9 @@ func readGaiaLoopbackInterface(d *schema.ResourceData, m interface{}) error {
         _ = d.Set("ipv4_address", fmt.Sprintf("%v", v))
     }
     if v, exists := loopbackInterface["ipv4-mask-length"]; exists {
-        _ = d.Set("ipv4_mask_length", fmt.Sprintf("%v", v))
+        if n, ok := toInt(v); ok {
+            _ = d.Set("ipv4_mask_length", n)
+        }
     }
     if v, exists := loopbackInterface["name"]; exists {
         _ = d.Set("name", fmt.Sprintf("%v", v))
@@ -368,16 +370,24 @@ func readGaiaLoopbackInterface(d *schema.ResourceData, m interface{}) error {
         _ = d.Set("ipv6_address", _val)
     }
     if v, exists := loopbackInterface["ipv6-mask-length"]; exists {
-        _ = d.Set("ipv6_mask_length", fmt.Sprintf("%v", v))
+        if n, ok := toInt(v); ok {
+            _ = d.Set("ipv6_mask_length", n)
+        }
     }
     if v, exists := loopbackInterface["ipv6-local-link-address"]; exists {
-        _ = d.Set("ipv6_local_link_address", fmt.Sprintf("%v", v))
+        address := fmt.Sprintf("%v", v)
+        if strings.HasPrefix(address, "Not") {
+            address = ""
+        }
+        _ = d.Set("ipv6_local_link_address", address)
     }
     if v, exists := loopbackInterface["member-id"]; exists {
         _ = d.Set("member_id", fmt.Sprintf("%v", v))
     }
     if v, exists := loopbackInterface["virtual-system-id"]; exists {
-        _ = d.Set("virtual_system_id", fmt.Sprintf("%v", v))
+        if n, ok := toInt(v); ok {
+            _ = d.Set("virtual_system_id", n)
+        }
     }
     d.SetId(d.Id())
     return nil
