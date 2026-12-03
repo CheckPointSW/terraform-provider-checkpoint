@@ -10,7 +10,7 @@ import (
 
 )
 func resourceGaiaSnmpPreDefinedTraps() *schema.Resource {   
-    return gaiaReadResource("snmp-pre-defined-traps", &schema.Resource{
+    return &schema.Resource{
         Create: createGaiaSnmpPreDefinedTraps,
         Read:   readGaiaSnmpPreDefinedTraps,
         Update: updateGaiaSnmpPreDefinedTraps,
@@ -310,7 +310,7 @@ func resourceGaiaSnmpPreDefinedTraps() *schema.Resource {
                 Description: `Relevant for commands on Scalable and ElasticXL platforms only.<br>When member-id is provided in the login request,<br>show commands during the session will be executed on the specified member,<br>unless a different member-id is provided in a successive requests<br>Set operations will be performed on all members`,
             },
         },
-    })
+    }
 }
 
 func createGaiaSnmpPreDefinedTraps(d *schema.ResourceData, m interface{}) error {
@@ -607,8 +607,8 @@ func readGaiaSnmpPreDefinedTraps(d *schema.ResourceData, m interface{}) error {
     }
     if !showSnmpPreDefinedTrapsRes.Success {
         if data := showSnmpPreDefinedTrapsRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -621,7 +621,181 @@ func readGaiaSnmpPreDefinedTraps(d *schema.ResourceData, m interface{}) error {
 
     log.Println("Read SnmpPreDefinedTraps - Show JSON = ", safeCopyMap(snmpPreDefinedTraps))
 
-        return gaiaReadState(d, resourceGaiaSnmpPreDefinedTraps().Schema, snmpPreDefinedTraps)
+    if block, ok := snmpPreDefinedTraps["authorizationError"].(map[string]interface{}); ok {
+        authorizationerror := make(map[string]interface{})
+        if b, ok := block["enabled"].(bool); ok {
+            authorizationerror["enabled"] = b
+        } else if s, ok := block["enabled"].(string); ok {
+            authorizationerror["enabled"] = s == "true"
+        }
+        _ = d.Set("authorizationerror", []interface{}{authorizationerror})
+    }
+    if block, ok := snmpPreDefinedTraps["biosFailure"].(map[string]interface{}); ok {
+        biosfailure := make(map[string]interface{})
+        if b, ok := block["enabled"].(bool); ok {
+            biosfailure["enabled"] = b
+        } else if s, ok := block["enabled"].(string); ok {
+            biosfailure["enabled"] = s == "true"
+        }
+        _ = d.Set("biosfailure", []interface{}{biosfailure})
+    }
+    if block, ok := snmpPreDefinedTraps["configurationChange"].(map[string]interface{}); ok {
+        configurationchange := make(map[string]interface{})
+        if b, ok := block["enabled"].(bool); ok {
+            configurationchange["enabled"] = b
+        } else if s, ok := block["enabled"].(string); ok {
+            configurationchange["enabled"] = s == "true"
+        }
+        _ = d.Set("configurationchange", []interface{}{configurationchange})
+    }
+    if block, ok := snmpPreDefinedTraps["configurationSave"].(map[string]interface{}); ok {
+        configurationsave := make(map[string]interface{})
+        if b, ok := block["enabled"].(bool); ok {
+            configurationsave["enabled"] = b
+        } else if s, ok := block["enabled"].(string); ok {
+            configurationsave["enabled"] = s == "true"
+        }
+        _ = d.Set("configurationsave", []interface{}{configurationsave})
+    }
+    if block, ok := snmpPreDefinedTraps["fanFailure"].(map[string]interface{}); ok {
+        fanfailure := make(map[string]interface{})
+        if b, ok := block["enabled"].(bool); ok {
+            fanfailure["enabled"] = b
+        } else if s, ok := block["enabled"].(string); ok {
+            fanfailure["enabled"] = s == "true"
+        }
+        _ = d.Set("fanfailure", []interface{}{fanfailure})
+    }
+    if block, ok := snmpPreDefinedTraps["highVoltage"].(map[string]interface{}); ok {
+        highvoltage := make(map[string]interface{})
+        if b, ok := block["enabled"].(bool); ok {
+            highvoltage["enabled"] = b
+        } else if s, ok := block["enabled"].(string); ok {
+            highvoltage["enabled"] = s == "true"
+        }
+        _ = d.Set("highvoltage", []interface{}{highvoltage})
+    }
+    if block, ok := snmpPreDefinedTraps["linkUpLinkDown"].(map[string]interface{}); ok {
+        linkuplinkdown := make(map[string]interface{})
+        if b, ok := block["enabled"].(bool); ok {
+            linkuplinkdown["enabled"] = b
+        } else if s, ok := block["enabled"].(string); ok {
+            linkuplinkdown["enabled"] = s == "true"
+        }
+        _ = d.Set("linkuplinkdown", []interface{}{linkuplinkdown})
+    }
+    if v, exists := snmpPreDefinedTraps["lowDiskSpace"]; exists {
+        _ = d.Set("lowdiskspace", v)
+    }
+    if block, ok := snmpPreDefinedTraps["lowVoltage"].(map[string]interface{}); ok {
+        lowvoltage := make(map[string]interface{})
+        if b, ok := block["enabled"].(bool); ok {
+            lowvoltage["enabled"] = b
+        } else if s, ok := block["enabled"].(string); ok {
+            lowvoltage["enabled"] = s == "true"
+        }
+        _ = d.Set("lowvoltage", []interface{}{lowvoltage})
+    }
+    if block, ok := snmpPreDefinedTraps["overTemperature"].(map[string]interface{}); ok {
+        overtemperature := make(map[string]interface{})
+        if b, ok := block["enabled"].(bool); ok {
+            overtemperature["enabled"] = b
+        } else if s, ok := block["enabled"].(string); ok {
+            overtemperature["enabled"] = s == "true"
+        }
+        _ = d.Set("overtemperature", []interface{}{overtemperature})
+    }
+    if block, ok := snmpPreDefinedTraps["powerSupplyFailure"].(map[string]interface{}); ok {
+        powersupplyfailure := make(map[string]interface{})
+        if b, ok := block["enabled"].(bool); ok {
+            powersupplyfailure["enabled"] = b
+        } else if s, ok := block["enabled"].(string); ok {
+            powersupplyfailure["enabled"] = s == "true"
+        }
+        _ = d.Set("powersupplyfailure", []interface{}{powersupplyfailure})
+    }
+    if block, ok := snmpPreDefinedTraps["raidVolumeState"].(map[string]interface{}); ok {
+        raidvolumestate := make(map[string]interface{})
+        if b, ok := block["enabled"].(bool); ok {
+            raidvolumestate["enabled"] = b
+        } else if s, ok := block["enabled"].(string); ok {
+            raidvolumestate["enabled"] = s == "true"
+        }
+        _ = d.Set("raidvolumestate", []interface{}{raidvolumestate})
+    }
+    if block, ok := snmpPreDefinedTraps["vrrpv2AuthFailure"].(map[string]interface{}); ok {
+        vrrpv2authfailure := make(map[string]interface{})
+        if b, ok := block["enabled"].(bool); ok {
+            vrrpv2authfailure["enabled"] = b
+        } else if s, ok := block["enabled"].(string); ok {
+            vrrpv2authfailure["enabled"] = s == "true"
+        }
+        _ = d.Set("vrrpv2authfailure", []interface{}{vrrpv2authfailure})
+    }
+    if block, ok := snmpPreDefinedTraps["vrrpv2NewMaster"].(map[string]interface{}); ok {
+        vrrpv2newmaster := make(map[string]interface{})
+        if b, ok := block["enabled"].(bool); ok {
+            vrrpv2newmaster["enabled"] = b
+        } else if s, ok := block["enabled"].(string); ok {
+            vrrpv2newmaster["enabled"] = s == "true"
+        }
+        _ = d.Set("vrrpv2newmaster", []interface{}{vrrpv2newmaster})
+    }
+    if block, ok := snmpPreDefinedTraps["vrrpv3NewMaster"].(map[string]interface{}); ok {
+        vrrpv3newmaster := make(map[string]interface{})
+        if b, ok := block["enabled"].(bool); ok {
+            vrrpv3newmaster["enabled"] = b
+        } else if s, ok := block["enabled"].(string); ok {
+            vrrpv3newmaster["enabled"] = s == "true"
+        }
+        _ = d.Set("vrrpv3newmaster", []interface{}{vrrpv3newmaster})
+    }
+    if block, ok := snmpPreDefinedTraps["vrrpv3ProtoError"].(map[string]interface{}); ok {
+        vrrpv3protoerror := make(map[string]interface{})
+        if b, ok := block["enabled"].(bool); ok {
+            vrrpv3protoerror["enabled"] = b
+        } else if s, ok := block["enabled"].(string); ok {
+            vrrpv3protoerror["enabled"] = s == "true"
+        }
+        _ = d.Set("vrrpv3protoerror", []interface{}{vrrpv3protoerror})
+    }
+    if block, ok := snmpPreDefinedTraps["coldStart"].(map[string]interface{}); ok {
+        coldstart := make(map[string]interface{})
+        if b, ok := block["enabled"].(bool); ok {
+            coldstart["enabled"] = b
+        } else if s, ok := block["enabled"].(string); ok {
+            coldstart["enabled"] = s == "true"
+        }
+        if b, ok := block["reboot-only"].(bool); ok {
+            coldstart["reboot_only"] = b
+        } else if s, ok := block["reboot-only"].(string); ok {
+            coldstart["reboot_only"] = s == "true"
+        }
+        if n, ok := toInt(block["threshold"]); ok {
+            coldstart["threshold"] = n
+        }
+        _ = d.Set("coldstart", []interface{}{coldstart})
+    }
+    if block, ok := snmpPreDefinedTraps["clusterXLFailover"].(map[string]interface{}); ok {
+        clusterxlfailover := make(map[string]interface{})
+        if b, ok := block["enabled"].(bool); ok {
+            clusterxlfailover["enabled"] = b
+        } else if s, ok := block["enabled"].(string); ok {
+            clusterxlfailover["enabled"] = s == "true"
+        }
+        _ = d.Set("clusterxlfailover", []interface{}{clusterxlfailover})
+    }
+    if block, ok := snmpPreDefinedTraps["lowDiskSpaceAllPartitions"].(map[string]interface{}); ok {
+        lowdiskspaceallpartitions := make(map[string]interface{})
+        if b, ok := block["enabled"].(bool); ok {
+            lowdiskspaceallpartitions["enabled"] = b
+        } else if s, ok := block["enabled"].(string); ok {
+            lowdiskspaceallpartitions["enabled"] = s == "true"
+        }
+        _ = d.Set("lowdiskspaceallpartitions", []interface{}{lowdiskspaceallpartitions})
+    }
+    d.SetId(d.Id())
+    return nil
 }
 
 func updateGaiaSnmpPreDefinedTraps(d *schema.ResourceData, m interface{}) error {

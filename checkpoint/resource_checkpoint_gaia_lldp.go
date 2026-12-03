@@ -10,7 +10,7 @@ import (
 
 )
 func resourceGaiaLldp() *schema.Resource {   
-    return gaiaReadResource("lldp", &schema.Resource{
+    return &schema.Resource{
         Create: createGaiaLldp,
         Read:   readGaiaLldp,
         Update: updateGaiaLldp,
@@ -122,7 +122,7 @@ func resourceGaiaLldp() *schema.Resource {
                 Description: `Relevant for commands on Scalable and ElasticXL platforms only.<br>When member-id is provided in the login request,<br>show commands during the session will be executed on the specified member,<br>unless a different member-id is provided in a successive requests<br>Set operations will be performed on all members`,
             },
         },
-    })
+    }
 }
 
 func createGaiaLldp(d *schema.ResourceData, m interface{}) error {
@@ -283,8 +283,8 @@ func readGaiaLldp(d *schema.ResourceData, m interface{}) error {
     }
     if !showLldpRes.Success {
         if data := showLldpRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -297,7 +297,78 @@ func readGaiaLldp(d *schema.ResourceData, m interface{}) error {
 
     log.Println("Read Lldp - Show JSON = ", safeCopyMap(lldp))
 
-        return gaiaReadState(d, resourceGaiaLldp().Schema, lldp)
+    if v, exists := lldp["enabled"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("enabled", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("enabled", s == "true")
+        }
+    }
+    if v, exists := lldp["interfaces"]; exists {
+        if items, ok := v.([]interface{}); ok {
+            out := make([]interface{}, 0, len(items))
+            for _, item := range items {
+                if m, ok := item.(map[string]interface{}); ok {
+                    out = append(out, map[string]interface{}{
+                        "interface_name": fmt.Sprintf("%v", m["interface-name"]),
+                        "mode":           fmt.Sprintf("%v", m["mode"]),
+                    })
+                }
+            }
+            _ = d.Set("interfaces", out)
+        }
+    }
+    if block, ok := lldp["timers"].(map[string]interface{}); ok {
+        timers := make(map[string]interface{})
+        if n, ok := toInt(block["hold-time-multiplier"]); ok {
+            timers["hold_time_multiplier"] = n
+        }
+        if n, ok := toInt(block["transmit-interval"]); ok {
+            timers["transmit_interval"] = n
+        }
+        _ = d.Set("timers", []interface{}{timers})
+    }
+    if block, ok := lldp["tlv"].(map[string]interface{}); ok {
+        tlv := make(map[string]interface{})
+        if managementaddressResponse, ok := block["management-address"].(map[string]interface{}); ok {
+            managementaddress := make(map[string]interface{})
+            if b, ok := managementaddressResponse["enabled"].(bool); ok {
+                managementaddress["enabled"] = b
+            } else if s, ok := managementaddressResponse["enabled"].(string); ok {
+                managementaddress["enabled"] = s == "true"
+            }
+            if value, exists := managementaddressResponse["ip-from"]; exists && value != nil {
+                managementaddress["ip_from"] = fmt.Sprintf("%v", value)
+            }
+            tlv["management_address"] = []interface{}{managementaddress}
+        }
+        if b, ok := block["port-description"].(bool); ok {
+            tlv["port_description"] = b
+        } else if s, ok := block["port-description"].(string); ok {
+            tlv["port_description"] = s == "true"
+        }
+        if b, ok := block["system-capabilities"].(bool); ok {
+            tlv["system_capabilities"] = b
+        } else if s, ok := block["system-capabilities"].(string); ok {
+            tlv["system_capabilities"] = s == "true"
+        }
+        if b, ok := block["system-description"].(bool); ok {
+            tlv["system_description"] = b
+        } else if s, ok := block["system-description"].(string); ok {
+            tlv["system_description"] = s == "true"
+        }
+        if b, ok := block["system-name"].(bool); ok {
+            tlv["system_name"] = b
+        } else if s, ok := block["system-name"].(string); ok {
+            tlv["system_name"] = s == "true"
+        }
+        _ = d.Set("tlv", []interface{}{tlv})
+    }
+    if v, exists := lldp["member-id"]; exists {
+        _ = d.Set("member_id", fmt.Sprintf("%v", v))
+    }
+    d.SetId(d.Id())
+    return nil
 }
 
 func updateGaiaLldp(d *schema.ResourceData, m interface{}) error {

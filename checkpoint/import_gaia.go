@@ -3,7 +3,6 @@ package checkpoint
 import (
 	"encoding/json"
 	"fmt"
-	"strconv"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/acctest"
@@ -87,16 +86,4 @@ func gaiaResourceImporter(objectName string, fields map[string]schema.ValueType,
 			return []*schema.ResourceData{d}, nil
 		},
 	}
-}
-
-// gaiaSetInt normalizes numeric response values to the declared integer schema.
-func gaiaSetInt(d *schema.ResourceData, name string, raw interface{}) error {
-	value, err := strconv.Atoi(fmt.Sprint(raw))
-	if err != nil {
-		return fmt.Errorf("invalid Gaia integer field %q: %w", name, err)
-	}
-	if err := d.Set(name, value); err != nil {
-		return fmt.Errorf("cannot set Gaia integer field %q: %w", name, err)
-	}
-	return nil
 }

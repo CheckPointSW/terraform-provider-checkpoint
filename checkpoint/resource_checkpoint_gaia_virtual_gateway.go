@@ -371,8 +371,8 @@ func readGaiaVirtualGateway(d *schema.ResourceData, m interface{}) error {
     }
     if !showVirtualGatewayRes.Success {
         if data := showVirtualGatewayRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -386,17 +386,14 @@ func readGaiaVirtualGateway(d *schema.ResourceData, m interface{}) error {
     log.Println("Read VirtualGateway - Show JSON = ", safeCopyMap(virtualGateway))
 
     if v, exists := virtualGateway["id"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("resource_id", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("resource_id", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("resource_id", n)
         }
     }
     if v, exists := virtualGateway["interfaces"]; exists {
-        d.Set("interfaces", v.([]interface{}))
+        if list, ok := v.([]interface{}); ok {
+            _ = d.Set("interfaces", list)
+        }
     }
     if v, exists := virtualGateway["virtual-switches"]; exists {
         if vsList, ok := v.([]interface{}); ok {
@@ -411,7 +408,7 @@ func readGaiaVirtualGateway(d *schema.ResourceData, m interface{}) error {
                     ids = append(ids, int(val))
                 }
             }
-            d.Set("virtual_switches", ids)
+            _ = d.Set("virtual_switches", ids)
         }
     }
     if v, exists := virtualGateway["resources"]; exists {
@@ -427,11 +424,11 @@ func readGaiaVirtualGateway(d *schema.ResourceData, m interface{}) error {
                     resourcesMap["firewall_ipv6_instances"] = int(f)
                 }
             }
-            d.Set("resources", []interface{}{resourcesMap})
+            _ = d.Set("resources", []interface{}{resourcesMap})
         }
     }
     if v, exists := virtualGateway["member-id"]; exists {
-        d.Set("member_id", fmt.Sprintf("%v", v))
+        _ = d.Set("member_id", fmt.Sprintf("%v", v))
     }
     d.SetId(d.Id())
     return nil

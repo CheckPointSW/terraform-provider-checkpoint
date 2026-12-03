@@ -10,7 +10,7 @@ import (
 
 )
 func resourceGaiaSnmp() *schema.Resource {   
-    return gaiaReadResource("snmp", &schema.Resource{
+    return &schema.Resource{
         Create: createGaiaSnmp,
         Read:   readGaiaSnmp,
         Update: updateGaiaSnmp,
@@ -133,7 +133,7 @@ func resourceGaiaSnmp() *schema.Resource {
                 Description: `Relevant for commands on Scalable and ElasticXL platforms only.<br>When member-id is provided in the login request,<br>show commands during the session will be executed on the specified member,<br>unless a different member-id is provided in a successive requests<br>Set operations will be performed on all members`,
             },
         },
-    })
+    }
 }
 
 func createGaiaSnmp(d *schema.ResourceData, m interface{}) error {
@@ -300,8 +300,8 @@ func readGaiaSnmp(d *schema.ResourceData, m interface{}) error {
     }
     if !showSnmpRes.Success {
         if data := showSnmpRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -314,7 +314,70 @@ func readGaiaSnmp(d *schema.ResourceData, m interface{}) error {
 
     log.Println("Read Snmp - Show JSON = ", safeCopyMap(snmp))
 
-        return gaiaReadState(d, resourceGaiaSnmp().Schema, snmp)
+    if v, exists := snmp["enabled"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("enabled", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("enabled", s == "true")
+        }
+    }
+    if v, exists := snmp["version"]; exists {
+        _ = d.Set("version", fmt.Sprintf("%v", v))
+    }
+    if v, exists := snmp["trap-usm"]; exists {
+        _ = d.Set("trap_usm", fmt.Sprintf("%v", v))
+    }
+    if v, exists := snmp["contact"]; exists {
+        _ = d.Set("contact", fmt.Sprintf("%v", v))
+    }
+    if v, exists := snmp["location"]; exists {
+        _ = d.Set("location", fmt.Sprintf("%v", v))
+    }
+    if v, exists := snmp["read-only-community"]; exists {
+        _ = d.Set("read_only_community", fmt.Sprintf("%v", v))
+    }
+    if v, exists := snmp["read-write-community"]; exists {
+        _ = d.Set("read_write_community", fmt.Sprintf("%v", v))
+    }
+    if v, exists := snmp["interfaces"]; exists {
+        _ = d.Set("interfaces", fmt.Sprintf("%v", v))
+    }
+    if block, ok := snmp["pre-defined-traps-settings"].(map[string]interface{}); ok {
+        predefinedtrapssettings := make(map[string]interface{})
+        if n, ok := toInt(block["polling-frequency"]); ok {
+            predefinedtrapssettings["polling_frequency"] = n
+        }
+        _ = d.Set("pre_defined_traps_settings", []interface{}{predefinedtrapssettings})
+    }
+    if block, ok := snmp["custom-traps-settings"].(map[string]interface{}); ok {
+        customtrapssettings := make(map[string]interface{})
+        if n, ok := toInt(block["clear-trap-amount"]); ok {
+            customtrapssettings["clear_trap_amount"] = n
+        }
+        if n, ok := toInt(block["clear-trap-interval"]); ok {
+            customtrapssettings["clear_trap_interval"] = n
+        }
+        _ = d.Set("custom_traps_settings", []interface{}{customtrapssettings})
+    }
+    if block, ok := snmp["vsx-settings"].(map[string]interface{}); ok {
+        vsxsettings := make(map[string]interface{})
+        if b, ok := block["enabled"].(bool); ok {
+            vsxsettings["enabled"] = b
+        } else if s, ok := block["enabled"].(string); ok {
+            vsxsettings["enabled"] = s == "true"
+        }
+        if b, ok := block["sysname"].(bool); ok {
+            vsxsettings["sysname"] = b
+        } else if s, ok := block["sysname"].(string); ok {
+            vsxsettings["sysname"] = s == "true"
+        }
+        if value, exists := block["vs-access"]; exists && value != nil {
+            vsxsettings["vs_access"] = fmt.Sprintf("%v", value)
+        }
+        _ = d.Set("vsx_settings", []interface{}{vsxsettings})
+    }
+    d.SetId(d.Id())
+    return nil
 }
 
 func updateGaiaSnmp(d *schema.ResourceData, m interface{}) error {

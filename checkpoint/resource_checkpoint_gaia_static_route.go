@@ -10,7 +10,7 @@ import (
 
 )
 func resourceGaiaStaticRoute() *schema.Resource {   
-    return gaiaReadResource("static-route", &schema.Resource{
+    return &schema.Resource{
         Create: createGaiaStaticRoute,
         Read:   readGaiaStaticRoute,
         Update: updateGaiaStaticRoute,
@@ -94,7 +94,7 @@ func resourceGaiaStaticRoute() *schema.Resource {
                 Description: `Relevant for commands on Scalable and ElasticXL platforms only.<br>When member-id is provided in the login request,<br>show commands during the session will be executed on the specified member,<br>unless a different member-id is provided in a successive requests<br>Set operations will be performed on all members`,
             },
         },
-    })
+    }
 }
 
 func createGaiaStaticRoute(d *schema.ResourceData, m interface{}) error {
@@ -251,8 +251,8 @@ func readGaiaStaticRoute(d *schema.ResourceData, m interface{}) error {
     }
     if !showStaticRouteRes.Success {
         if data := showStaticRouteRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -265,7 +265,52 @@ func readGaiaStaticRoute(d *schema.ResourceData, m interface{}) error {
 
     log.Println("Read StaticRoute - Show JSON = ", safeCopyMap(staticRoute))
 
-        return gaiaReadState(d, resourceGaiaStaticRoute().Schema, staticRoute)
+    if v, exists := staticRoute["address"]; exists {
+        _ = d.Set("address", fmt.Sprintf("%v", v))
+    }
+    if v, exists := staticRoute["mask-length"]; exists {
+        if n, ok := toInt(v); ok {
+            _ = d.Set("mask_length", n)
+        }
+    }
+    if v, exists := staticRoute["type"]; exists {
+        _ = d.Set("type", fmt.Sprintf("%v", v))
+    }
+    if v, exists := staticRoute["next-hop"]; exists {
+        if list, ok := v.([]interface{}); ok {
+            _ = d.Set("next_hop", list)
+        }
+    }
+    if v, exists := staticRoute["ping"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("ping", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("ping", s == "true")
+        }
+    }
+    if v, exists := staticRoute["rank"]; exists {
+        if n, ok := toInt(v); ok {
+            _ = d.Set("rank", n)
+        }
+    }
+    if v, exists := staticRoute["scope-local"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("scope_local", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("scope_local", s == "true")
+        }
+    }
+    if v, exists := staticRoute["comment"]; exists {
+        _ = d.Set("comment", fmt.Sprintf("%v", v))
+    }
+    if v, exists := staticRoute["member-id"]; exists {
+        _ = d.Set("member_id", fmt.Sprintf("%v", v))
+    }
+    if v, exists := staticRoute["virtual-system-id"]; exists {
+        _ = d.Set("virtual_system_id", fmt.Sprintf("%v", v))
+    }
+    d.SetId(d.Id())
+    return nil
 }
 
 func updateGaiaStaticRoute(d *schema.ResourceData, m interface{}) error {

@@ -132,8 +132,8 @@ func readGaiaCustomIntelligenceInterval(d *schema.ResourceData, m interface{}) e
     }
     if !showCustomIntelligenceIntervalRes.Success {
         if data := showCustomIntelligenceIntervalRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -147,17 +147,12 @@ func readGaiaCustomIntelligenceInterval(d *schema.ResourceData, m interface{}) e
     log.Println("Read CustomIntelligenceInterval - Show JSON = ", safeCopyMap(customIntelligenceInterval))
 
     if v, exists := customIntelligenceInterval["interval"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("interval", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("interval", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("interval", n)
         }
     }
     if v, exists := customIntelligenceInterval["member-id"]; exists {
-        d.Set("member_id", fmt.Sprintf("%v", v))
+        _ = d.Set("member_id", fmt.Sprintf("%v", v))
     }
     d.SetId(d.Id())
     return nil

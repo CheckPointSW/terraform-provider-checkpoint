@@ -141,8 +141,8 @@ func readGaiaProxy(d *schema.ResourceData, m interface{}) error {
     }
     if !showProxyRes.Success {
         if data := showProxyRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -156,16 +156,11 @@ func readGaiaProxy(d *schema.ResourceData, m interface{}) error {
     log.Println("Read Proxy - Show JSON = ", safeCopyMap(proxy))
 
     if v, exists := proxy["address"]; exists {
-        d.Set("address", fmt.Sprintf("%v", v))
+        _ = d.Set("address", fmt.Sprintf("%v", v))
     }
     if v, exists := proxy["port"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("port", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("port", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("port", n)
         }
     }
     d.SetId(d.Id())

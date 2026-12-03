@@ -10,7 +10,7 @@ import (
 
 )
 func resourceGaiaSyslog() *schema.Resource {   
-    return gaiaReadResource("syslog", &schema.Resource{
+    return &schema.Resource{
         Create: createGaiaSyslog,
         Read:   readGaiaSyslog,
         Update: updateGaiaSyslog,
@@ -97,7 +97,7 @@ func resourceGaiaSyslog() *schema.Resource {
                 Description: `Relevant for commands on Scalable and ElasticXL platforms only.<br>When member-id is provided in the login request,<br>show commands during the session will be executed on the specified member,<br>unless a different member-id is provided in a successive requests<br>Set operations will be performed on all members`,
             },
         },
-    })
+    }
 }
 
 func createGaiaSyslog(d *schema.ResourceData, m interface{}) error {
@@ -243,8 +243,8 @@ func readGaiaSyslog(d *schema.ResourceData, m interface{}) error {
     }
     if !showSyslogRes.Success {
         if data := showSyslogRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -257,7 +257,76 @@ func readGaiaSyslog(d *schema.ResourceData, m interface{}) error {
 
     log.Println("Read Syslog - Show JSON = ", safeCopyMap(syslog))
 
-        return gaiaReadState(d, resourceGaiaSyslog().Schema, syslog)
+    if v, exists := syslog["audit-log"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("audit_log", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("audit_log", s == "true")
+        }
+    }
+    if v, exists := syslog["cp-logs"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("cp_logs", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("cp_logs", s == "true")
+        }
+    }
+    if v, exists := syslog["send-to-mgmt"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("send_to_mgmt", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("send_to_mgmt", s == "true")
+        }
+    }
+    if v, exists := syslog["filename"]; exists {
+        _ = d.Set("filename", fmt.Sprintf("%v", v))
+    }
+    if block, ok := syslog["tls-configuration"].(map[string]interface{}); ok {
+        tlsconfiguration := make(map[string]interface{})
+        if value, exists := block["ca-certification"]; exists && value != nil {
+            tlsconfiguration["ca_certification"] = fmt.Sprintf("%v", value)
+        }
+        if value, exists := block["private-key"]; exists && value != nil {
+            tlsconfiguration["private_key"] = fmt.Sprintf("%v", value)
+        }
+        if value, exists := block["public-key"]; exists && value != nil {
+            tlsconfiguration["public_key"] = fmt.Sprintf("%v", value)
+        }
+        _ = d.Set("tls_configuration", []interface{}{tlsconfiguration})
+    }
+    if v, exists := syslog["forwarded-logs-files"]; exists {
+        if rawList, ok := v.([]interface{}); ok {
+            knownPaths := map[string]bool{}
+            if cur, ok := d.GetOk("forwarded_logs_files"); ok {
+                for _, item := range cur.([]interface{}) {
+                    if m, ok := item.(map[string]interface{}); ok {
+                        if p, ok := m["path"].(string); ok && p != "" {
+                            knownPaths[p] = true
+                        }
+                    }
+                }
+            }
+            filtered := make([]interface{}, 0, len(rawList))
+            for _, item := range rawList {
+                if m, ok := item.(map[string]interface{}); ok {
+                    entry := map[string]interface{}{}
+                    if val, ok := m["path"]; ok { entry["path"] = fmt.Sprintf("%v", val) }
+                    if val, ok := m["tag"]; ok { entry["tag"] = fmt.Sprintf("%v", val) }
+                    if path, ok := entry["path"].(string); ok {
+                        if len(knownPaths) == 0 || knownPaths[path] {
+                            filtered = append(filtered, entry)
+                        }
+                    }
+                }
+            }
+            _ = d.Set("forwarded_logs_files", filtered)
+        }
+    }
+    if v, exists := syslog["member-id"]; exists {
+        _ = d.Set("member_id", fmt.Sprintf("%v", v))
+    }
+    d.SetId(d.Id())
+    return nil
 }
 
 func updateGaiaSyslog(d *schema.ResourceData, m interface{}) error {

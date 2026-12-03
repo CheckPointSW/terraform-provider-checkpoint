@@ -183,8 +183,8 @@ func readGaiaAllowedClients(d *schema.ResourceData, m interface{}) error {
     }
     if !showAllowedClientsRes.Success {
         if data := showAllowedClientsRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -211,17 +211,19 @@ func readGaiaAllowedClients(d *schema.ResourceData, m interface{}) error {
                     mapped = append(mapped, entry)
                 }
             }
-            d.Set("allowed_networks", mapped)
+            _ = d.Set("allowed_networks", mapped)
         }
     }
     if v, exists := allowedClients["allowed-hosts"]; exists {
-        d.Set("allowed_hosts", v.([]interface{}))
+        if list, ok := v.([]interface{}); ok {
+            _ = d.Set("allowed_hosts", list)
+        }
     }
     if v, exists := allowedClients["allowed-any-host"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("allowed_any_host", b)
+            _ = d.Set("allowed_any_host", b)
         } else if s, ok := v.(string); ok {
-            d.Set("allowed_any_host", s == "true")
+            _ = d.Set("allowed_any_host", s == "true")
         }
     }
     d.SetId(d.Id())

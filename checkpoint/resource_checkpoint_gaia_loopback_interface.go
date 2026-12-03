@@ -10,7 +10,7 @@ import (
 
 )
 func resourceGaiaLoopbackInterface() *schema.Resource {   
-    return gaiaReadResource("loopback-interface", &schema.Resource{
+    return &schema.Resource{
         Create: createGaiaLoopbackInterface,
         Read:   readGaiaLoopbackInterface,
         Update: updateGaiaLoopbackInterface,
@@ -125,7 +125,7 @@ func resourceGaiaLoopbackInterface() *schema.Resource {
                 Description: `N/A`,
             },
         },
-    })
+    }
 }
 
 func createGaiaLoopbackInterface(d *schema.ResourceData, m interface{}) error {
@@ -284,8 +284,8 @@ func readGaiaLoopbackInterface(d *schema.ResourceData, m interface{}) error {
     }
     if !showLoopbackInterfaceRes.Success {
         if data := showLoopbackInterfaceRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -298,7 +298,89 @@ func readGaiaLoopbackInterface(d *schema.ResourceData, m interface{}) error {
 
     log.Println("Read LoopbackInterface - Show JSON = ", safeCopyMap(loopbackInterface))
 
-        return gaiaReadState(d, resourceGaiaLoopbackInterface().Schema, loopbackInterface)
+    if v, exists := loopbackInterface["link-state"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("link_state", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("link_state", s == "true")
+        }
+    }
+    if v, exists := loopbackInterface["speed"]; exists {
+        _ = d.Set("speed", fmt.Sprintf("%v", v))
+    }
+    if v, exists := loopbackInterface["duplex"]; exists {
+        _ = d.Set("duplex", fmt.Sprintf("%v", v))
+    }
+    if v, exists := loopbackInterface["tx-bytes"]; exists {
+        if n, ok := toInt(v); ok {
+            _ = d.Set("tx_bytes", n)
+        }
+    }
+    if v, exists := loopbackInterface["tx-packets"]; exists {
+        if n, ok := toInt(v); ok {
+            _ = d.Set("tx_packets", n)
+        }
+    }
+    if v, exists := loopbackInterface["rx-bytes"]; exists {
+        if n, ok := toInt(v); ok {
+            _ = d.Set("rx_bytes", n)
+        }
+    }
+    if v, exists := loopbackInterface["rx-packets"]; exists {
+        if n, ok := toInt(v); ok {
+            _ = d.Set("rx_packets", n)
+        }
+    }
+    if v, exists := loopbackInterface["mtu"]; exists {
+        _ = d.Set("mtu", fmt.Sprintf("%v", v))
+    }
+    if v, exists := loopbackInterface["ipv4-address"]; exists {
+        _ = d.Set("ipv4_address", fmt.Sprintf("%v", v))
+    }
+    if v, exists := loopbackInterface["ipv4-mask-length"]; exists {
+        _ = d.Set("ipv4_mask_length", fmt.Sprintf("%v", v))
+    }
+    if v, exists := loopbackInterface["name"]; exists {
+        _ = d.Set("name", fmt.Sprintf("%v", v))
+    }
+    if v, exists := loopbackInterface["enabled"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("enabled", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("enabled", s == "true")
+        }
+    }
+    if v, exists := loopbackInterface["ipv6-autoconfig"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("ipv6_autoconfig", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("ipv6_autoconfig", s == "true")
+        }
+    }
+    if v, exists := loopbackInterface["comments"]; exists {
+        _ = d.Set("comments", fmt.Sprintf("%v", v))
+    }
+    if v, exists := loopbackInterface["ipv6-address"]; exists {
+        _val := fmt.Sprintf("%v", v)
+        if strings.HasPrefix(_val, "Not") {
+            _val = ""
+        }
+        _ = d.Set("ipv6_address", _val)
+    }
+    if v, exists := loopbackInterface["ipv6-mask-length"]; exists {
+        _ = d.Set("ipv6_mask_length", fmt.Sprintf("%v", v))
+    }
+    if v, exists := loopbackInterface["ipv6-local-link-address"]; exists {
+        _ = d.Set("ipv6_local_link_address", fmt.Sprintf("%v", v))
+    }
+    if v, exists := loopbackInterface["member-id"]; exists {
+        _ = d.Set("member_id", fmt.Sprintf("%v", v))
+    }
+    if v, exists := loopbackInterface["virtual-system-id"]; exists {
+        _ = d.Set("virtual_system_id", fmt.Sprintf("%v", v))
+    }
+    d.SetId(d.Id())
+    return nil
 }
 
 func updateGaiaLoopbackInterface(d *schema.ResourceData, m interface{}) error {

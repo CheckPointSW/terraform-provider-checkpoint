@@ -10,7 +10,7 @@ import (
 
 )
 func resourceGaiaBgpInternalPeer() *schema.Resource {   
-    return gaiaReadResource("bgp-internal-peer", &schema.Resource{
+    return &schema.Resource{
         Create: createGaiaBgpInternalPeer,
         Read:   readGaiaBgpInternalPeer,
         Update: updateGaiaBgpInternalPeer,
@@ -242,7 +242,7 @@ func resourceGaiaBgpInternalPeer() *schema.Resource {
                 Description: `N/A`,
             },
         },
-    })
+    }
 }
 
 func createGaiaBgpInternalPeer(d *schema.ResourceData, m interface{}) error {
@@ -493,8 +493,8 @@ func readGaiaBgpInternalPeer(d *schema.ResourceData, m interface{}) error {
     }
     if !showBgpInternalPeerRes.Success {
         if data := showBgpInternalPeerRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -507,7 +507,133 @@ func readGaiaBgpInternalPeer(d *schema.ResourceData, m interface{}) error {
 
     log.Println("Read BgpInternalPeer - Show JSON = ", safeCopyMap(bgpInternalPeer))
 
-        return gaiaReadState(d, resourceGaiaBgpInternalPeer().Schema, bgpInternalPeer)
+    if v, exists := bgpInternalPeer["accept-routes"]; exists {
+        _ = d.Set("accept_routes", fmt.Sprintf("%v", v))
+    }
+    if v, exists := bgpInternalPeer["authtype"]; exists {
+        _ = d.Set("authtype", v)
+    }
+    if v, exists := bgpInternalPeer["capability"]; exists {
+        _ = d.Set("capability", fmt.Sprintf("%v", v))
+    }
+    if v, exists := bgpInternalPeer["comment"]; exists {
+        _ = d.Set("comment", fmt.Sprintf("%v", v))
+    }
+    if v, exists := bgpInternalPeer["enable-graceful-restart"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("enable_graceful_restart", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("enable_graceful_restart", s == "true")
+        }
+    }
+    if v, exists := bgpInternalPeer["graceful-restart-stalepath-time"]; exists {
+        _ = d.Set("graceful_restart_stalepath_time", fmt.Sprintf("%v", v))
+    }
+    if v, exists := bgpInternalPeer["holdtime"]; exists {
+        _ = d.Set("holdtime", fmt.Sprintf("%v", v))
+    }
+    if v, exists := bgpInternalPeer["enable-ignore-first-ashop"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("enable_ignore_first_ashop", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("enable_ignore_first_ashop", s == "true")
+        }
+    }
+    if v, exists := bgpInternalPeer["keepalive"]; exists {
+        _ = d.Set("keepalive", fmt.Sprintf("%v", v))
+    }
+    if v, exists := bgpInternalPeer["local-address"]; exists {
+        _ = d.Set("local_address", fmt.Sprintf("%v", v))
+    }
+    if v, exists := bgpInternalPeer["enable-log-state-transitions"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("enable_log_state_transitions", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("enable_log_state_transitions", s == "true")
+        }
+    }
+    if v, exists := bgpInternalPeer["enable-log-warnings"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("enable_log_warnings", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("enable_log_warnings", s == "true")
+        }
+    }
+    if v, exists := bgpInternalPeer["enable-no-aggregator-id"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("enable_no_aggregator_id", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("enable_no_aggregator_id", s == "true")
+        }
+    }
+    if v, exists := bgpInternalPeer["outgoing-interface"]; exists {
+        _ = d.Set("outgoing_interface", fmt.Sprintf("%v", v))
+    }
+    if v, exists := bgpInternalPeer["enable-passive-tcp"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("enable_passive_tcp", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("enable_passive_tcp", s == "true")
+        }
+    }
+    if v, exists := bgpInternalPeer["peer"]; exists {
+        _ = d.Set("peer", fmt.Sprintf("%v", v))
+    }
+    if v, exists := bgpInternalPeer["enable-ping"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("enable_ping", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("enable_ping", s == "true")
+        }
+    }
+    if v, exists := bgpInternalPeer["enable-route-refresh"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("enable_route_refresh", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("enable_route_refresh", s == "true")
+        }
+    }
+    if v, exists := bgpInternalPeer["enable-send-keepalives"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("enable_send_keepalives", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("enable_send_keepalives", s == "true")
+        }
+    }
+    if v, exists := bgpInternalPeer["throttle-count"]; exists {
+        _ = d.Set("throttle_count", fmt.Sprintf("%v", v))
+    }
+    if v, exists := bgpInternalPeer["trace"]; exists {
+        if list, ok := v.([]interface{}); ok {
+            _ = d.Set("trace", list)
+        }
+    }
+    if v, exists := bgpInternalPeer["import-routemap-list"]; exists {
+        if list, ok := v.([]interface{}); ok {
+            _ = d.Set("import_routemap_list", list)
+        }
+    }
+    if v, exists := bgpInternalPeer["ip-reachability"]; exists {
+        _ = d.Set("ip_reachability", v)
+    }
+    if v, exists := bgpInternalPeer["peer-type"]; exists {
+        _ = d.Set("peer_type", fmt.Sprintf("%v", v))
+    }
+    if v, exists := bgpInternalPeer["enable-suppress-default-originate"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("enable_suppress_default_originate", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("enable_suppress_default_originate", s == "true")
+        }
+    }
+    if v, exists := bgpInternalPeer["weight"]; exists {
+        _ = d.Set("weight", fmt.Sprintf("%v", v))
+    }
+    if v, exists := bgpInternalPeer["member-id"]; exists {
+        _ = d.Set("member_id", fmt.Sprintf("%v", v))
+    }
+    d.SetId(d.Id())
+    return nil
 }
 
 func updateGaiaBgpInternalPeer(d *schema.ResourceData, m interface{}) error {

@@ -205,8 +205,8 @@ func readGaiaClusterMember(d *schema.ResourceData, m interface{}) error {
     }
     if !showClusterMemberRes.Success {
         if data := showClusterMemberRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -220,7 +220,9 @@ func readGaiaClusterMember(d *schema.ResourceData, m interface{}) error {
     log.Println("Read ClusterMember - Show JSON = ", safeCopyMap(clusterMember))
 
     if v, exists := clusterMember["pending-gateways"]; exists {
-        d.Set("pending_gateways", v.([]interface{}))
+        if list, ok := v.([]interface{}); ok {
+            _ = d.Set("pending_gateways", list)
+        }
     }
     // show-cluster-members returns a members list; find entry matching method+identifier.
     methodVal := ""
@@ -249,7 +251,7 @@ func readGaiaClusterMember(d *schema.ResourceData, m interface{}) error {
                         "state":                fmt.Sprintf("%v", item["state"]),
                         "installed_jumbo_take": func() int { if f, ok := item["installed-jumbo-take"].(float64); ok { return int(f) }; return 0 }(),
                     }
-                    d.Set("member", []interface{}{memberMap})
+                    _ = d.Set("member", []interface{}{memberMap})
                     found = true
                     break
                 }

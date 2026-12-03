@@ -10,7 +10,7 @@ import (
 
 )
 func resourceGaiaSshServerSettings() *schema.Resource {   
-    return gaiaReadResource("ssh-server-settings", &schema.Resource{
+    return &schema.Resource{
         Create: createGaiaSshServerSettings,
         Read:   readGaiaSshServerSettings,
         Update: updateGaiaSshServerSettings,
@@ -155,7 +155,7 @@ func resourceGaiaSshServerSettings() *schema.Resource {
                 Description: `Relevant for commands on Scalable and ElasticXL platforms only.<br>When member-id is provided in the login request,<br>show commands during the session will be executed on the specified member,<br>unless a different member-id is provided in a successive requests<br>Set operations will be performed on all members`,
             },
         },
-    })
+    }
 }
 
 func createGaiaSshServerSettings(d *schema.ResourceData, m interface{}) error {
@@ -324,8 +324,8 @@ func readGaiaSshServerSettings(d *schema.ResourceData, m interface{}) error {
     }
     if !showSshServerSettingsRes.Success {
         if data := showSshServerSettingsRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -338,7 +338,42 @@ func readGaiaSshServerSettings(d *schema.ResourceData, m interface{}) error {
 
     log.Println("Read SshServerSettings - Show JSON = ", safeCopyMap(sshServerSettings))
 
-        return gaiaReadState(d, resourceGaiaSshServerSettings().Schema, sshServerSettings)
+    if v, exists := sshServerSettings["password-authentication"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("password_authentication", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("password_authentication", s == "true")
+        }
+    }
+    if v, exists := sshServerSettings["permit-root-login"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("permit_root_login", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("permit_root_login", s == "true")
+        }
+    }
+    if v, exists := sshServerSettings["use-dns"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("use_dns", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("use_dns", s == "true")
+        }
+    }
+    if v, exists := sshServerSettings["client-alive-interval"]; exists {
+        if n, ok := toInt(v); ok {
+            _ = d.Set("client_alive_interval", n)
+        }
+    }
+    if v, exists := sshServerSettings["login-grace-time"]; exists {
+        if n, ok := toInt(v); ok {
+            _ = d.Set("login_grace_time", n)
+        }
+    }
+    if v, exists := sshServerSettings["member-id"]; exists {
+        _ = d.Set("member_id", fmt.Sprintf("%v", v))
+    }
+    d.SetId(d.Id())
+    return nil
 }
 
 func updateGaiaSshServerSettings(d *schema.ResourceData, m interface{}) error {

@@ -182,8 +182,8 @@ func readGaiaSnmpCustomTrap(d *schema.ResourceData, m interface{}) error {
     }
     if !showSnmpCustomTrapRes.Success {
         if data := showSnmpCustomTrapRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -197,29 +197,24 @@ func readGaiaSnmpCustomTrap(d *schema.ResourceData, m interface{}) error {
     log.Println("Read SnmpCustomTrap - Show JSON = ", safeCopyMap(snmpCustomTrap))
 
     if v, exists := snmpCustomTrap["name"]; exists {
-        d.Set("name", fmt.Sprintf("%v", v))
+        _ = d.Set("name", fmt.Sprintf("%v", v))
     }
     if v, exists := snmpCustomTrap["oid"]; exists {
-        d.Set("oid", fmt.Sprintf("%v", v))
+        _ = d.Set("oid", fmt.Sprintf("%v", v))
     }
     if v, exists := snmpCustomTrap["operator"]; exists {
-        d.Set("operator", fmt.Sprintf("%v", v))
+        _ = d.Set("operator", fmt.Sprintf("%v", v))
     }
     if v, exists := snmpCustomTrap["threshold"]; exists {
-        d.Set("threshold", fmt.Sprintf("%v", v))
+        _ = d.Set("threshold", fmt.Sprintf("%v", v))
     }
     if v, exists := snmpCustomTrap["frequency"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("frequency", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("frequency", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("frequency", n)
         }
     }
     if v, exists := snmpCustomTrap["message"]; exists {
-        d.Set("message", fmt.Sprintf("%v", v))
+        _ = d.Set("message", fmt.Sprintf("%v", v))
     }
     d.SetId(d.Id())
     return nil

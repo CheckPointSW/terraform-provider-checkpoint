@@ -270,8 +270,8 @@ func readGaiaUser(d *schema.ResourceData, m interface{}) error {
     }
     if !showUserRes.Success {
         if data := showUserRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -285,76 +285,66 @@ func readGaiaUser(d *schema.ResourceData, m interface{}) error {
     log.Println("Read User - Show JSON = ", safeCopyMap(user))
 
     if v, exists := user["name"]; exists {
-        d.Set("name", fmt.Sprintf("%v", v))
+        _ = d.Set("name", fmt.Sprintf("%v", v))
     }
     if v, exists := user["uid"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("uid", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("uid", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("uid", n)
         }
     }
     if v, exists := user["homedir"]; exists {
-        d.Set("homedir", fmt.Sprintf("%v", v))
+        _ = d.Set("homedir", fmt.Sprintf("%v", v))
     }
     if v, exists := user["primary-system-group-id"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("primary_system_group_id", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("primary_system_group_id", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("primary_system_group_id", n)
         }
     }
-    if v, exists := user["secondary-system-groups"]; exists {
+    if list, ok := user["secondary-system-groups"].([]interface{}); ok {
         groups := make([]interface{}, 0)
-        for _, item := range v.([]interface{}) {
+        for _, item := range list {
             if group, ok := item.(map[string]interface{}); ok {
-                name, ok := group["name"].(string)
-                if !ok {
-                    return fmt.Errorf("secondary system group is missing its name")
+                if name, ok := group["name"].(string); ok {
+                    groups = append(groups, name)
                 }
+            } else if name, ok := item.(string); ok {
                 groups = append(groups, name)
-            } else {
-                groups = append(groups, item)
             }
         }
-        if err := d.Set("secondary_system_groups", groups); err != nil {
-            return fmt.Errorf("failed to read secondary system groups: %v", err)
-        }
+        _ = d.Set("secondary_system_groups", groups)
     }
     if v, exists := user["real-name"]; exists {
-        d.Set("real_name", fmt.Sprintf("%v", v))
+        _ = d.Set("real_name", fmt.Sprintf("%v", v))
     }
     if v, exists := user["shell"]; exists {
-        d.Set("shell", fmt.Sprintf("%v", v))
+        _ = d.Set("shell", fmt.Sprintf("%v", v))
     }
     if v, exists := user["allow-access-using"]; exists {
-        d.Set("allow_access_using", v.([]interface{}))
+        if list, ok := v.([]interface{}); ok {
+            _ = d.Set("allow_access_using", list)
+        }
     }
     if v, exists := user["roles"]; exists {
-        d.Set("roles", v.([]interface{}))
+        if list, ok := v.([]interface{}); ok {
+            _ = d.Set("roles", list)
+        }
     }
     if v, exists := user["locked"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("locked", b)
+            _ = d.Set("locked", b)
         } else if s, ok := v.(string); ok {
-            d.Set("locked", s == "yes" || s == "true")
+            _ = d.Set("locked", s == "yes" || s == "true")
         }
     }
     if v, exists := user["requires-two-factor-authentication"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("requires_two_factor_authentication", b)
+            _ = d.Set("requires_two_factor_authentication", b)
         } else if s, ok := v.(string); ok {
-            d.Set("requires_two_factor_authentication", s == "true")
+            _ = d.Set("requires_two_factor_authentication", s == "true")
         }
     }
     if v, exists := user["member-id"]; exists {
-        d.Set("member_id", fmt.Sprintf("%v", v))
+        _ = d.Set("member_id", fmt.Sprintf("%v", v))
     }
     d.SetId(d.Id())
     return nil

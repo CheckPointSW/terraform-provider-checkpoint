@@ -10,7 +10,7 @@ import (
 
 )
 func resourceGaiaAuthenticationOrder() *schema.Resource {   
-    return gaiaReadResource("authentication-order", &schema.Resource{
+    return &schema.Resource{
         Create: createGaiaAuthenticationOrder,
         Read:   readGaiaAuthenticationOrder,
         Update: updateGaiaAuthenticationOrder,
@@ -85,7 +85,7 @@ func resourceGaiaAuthenticationOrder() *schema.Resource {
                 Description: `Relevant for commands on Scalable and ElasticXL platforms only.<br>When member-id is provided in the login request,<br>show commands during the session will be executed on the specified member,<br>unless a different member-id is provided in a successive requests<br>Set operations will be performed on all members`,
             },
         },
-    })
+    }
 }
 
 func createGaiaAuthenticationOrder(d *schema.ResourceData, m interface{}) error {
@@ -217,8 +217,8 @@ func readGaiaAuthenticationOrder(d *schema.ResourceData, m interface{}) error {
     }
     if !showAuthenticationOrderRes.Success {
         if data := showAuthenticationOrderRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -231,7 +231,42 @@ func readGaiaAuthenticationOrder(d *schema.ResourceData, m interface{}) error {
 
     log.Println("Read AuthenticationOrder - Show JSON = ", safeCopyMap(authenticationOrder))
 
-        return gaiaReadState(d, resourceGaiaAuthenticationOrder().Schema, authenticationOrder)
+    if block, ok := authenticationOrder["radius"].(map[string]interface{}); ok {
+        radius := make(map[string]interface{})
+        if b, ok := block["enabled"].(bool); ok {
+            radius["enabled"] = b
+        } else if s, ok := block["enabled"].(string); ok {
+            radius["enabled"] = s == "true"
+        }
+        if n, ok := toInt(block["priority"]); ok {
+            radius["priority"] = n
+        }
+        _ = d.Set("radius", []interface{}{radius})
+    }
+    if block, ok := authenticationOrder["tacacs"].(map[string]interface{}); ok {
+        tacacs := make(map[string]interface{})
+        if b, ok := block["enabled"].(bool); ok {
+            tacacs["enabled"] = b
+        } else if s, ok := block["enabled"].(string); ok {
+            tacacs["enabled"] = s == "true"
+        }
+        if n, ok := toInt(block["priority"]); ok {
+            tacacs["priority"] = n
+        }
+        _ = d.Set("tacacs", []interface{}{tacacs})
+    }
+    if block, ok := authenticationOrder["local"].(map[string]interface{}); ok {
+        local := make(map[string]interface{})
+        if n, ok := toInt(block["priority"]); ok {
+            local["priority"] = n
+        }
+        _ = d.Set("local", []interface{}{local})
+    }
+    if v, exists := authenticationOrder["member-id"]; exists {
+        _ = d.Set("member_id", fmt.Sprintf("%v", v))
+    }
+    d.SetId(d.Id())
+    return nil
 }
 
 func updateGaiaAuthenticationOrder(d *schema.ResourceData, m interface{}) error {

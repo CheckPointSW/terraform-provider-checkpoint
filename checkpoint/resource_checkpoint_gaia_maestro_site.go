@@ -187,8 +187,8 @@ func readGaiaMaestroSite(d *schema.ResourceData, m interface{}) error {
     }
     if !showMaestroSiteRes.Success {
         if data := showMaestroSiteRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -202,13 +202,8 @@ func readGaiaMaestroSite(d *schema.ResourceData, m interface{}) error {
     log.Println("Read MaestroSite - Show JSON = ", safeCopyMap(maestroSite))
 
     if v, exists := maestroSite["site-id"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("site_id", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("site_id", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("site_id", n)
         }
     }
     if v, exists := maestroSite["descriptions"]; exists {
@@ -226,7 +221,7 @@ func readGaiaMaestroSite(d *schema.ResourceData, m interface{}) error {
                     })
                 }
             }
-            d.Set("descriptions", out)
+            _ = d.Set("descriptions", out)
         }
     }
     if v, exists := maestroSite["gateways"]; exists {
@@ -239,7 +234,7 @@ func readGaiaMaestroSite(d *schema.ResourceData, m interface{}) error {
                     })
                 }
             }
-            d.Set("gateways", out)
+            _ = d.Set("gateways", out)
         }
     }
     d.SetId(d.Id())

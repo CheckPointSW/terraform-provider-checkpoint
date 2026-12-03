@@ -262,8 +262,8 @@ func readGaiaParam(d *schema.ResourceData, m interface{}) error {
     }
     if !showParamRes.Success {
         if data := showParamRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -277,10 +277,12 @@ func readGaiaParam(d *schema.ResourceData, m interface{}) error {
     log.Println("Read Param - Show JSON = ", safeCopyMap(param))
 
     if v, exists := param["param-list"]; exists {
-        d.Set("param_list", v.([]interface{}))
+        if list, ok := v.([]interface{}); ok {
+            _ = d.Set("param_list", list)
+        }
     }
     if v, exists := param["member-id"]; exists {
-        d.Set("member_id", fmt.Sprintf("%v", v))
+        _ = d.Set("member_id", fmt.Sprintf("%v", v))
     }
     d.SetId(d.Id())
     return nil

@@ -10,7 +10,7 @@ import (
 
 )
 func resourceGaiaNfsMountSettings() *schema.Resource {   
-    return gaiaReadResource("nfs-mount-settings", &schema.Resource{
+    return &schema.Resource{
         Create: createGaiaNfsMountSettings,
         Read:   readGaiaNfsMountSettings,
         Update: updateGaiaNfsMountSettings,
@@ -35,7 +35,7 @@ func resourceGaiaNfsMountSettings() *schema.Resource {
                 Description: `Relevant for commands on Scalable and ElasticXL platforms only.<br>When member-id is provided in the login request,<br>show commands during the session will be executed on the specified member,<br>unless a different member-id is provided in a successive requests<br>Set operations will be performed on all members`,
             },
         },
-    })
+    }
 }
 
 func createGaiaNfsMountSettings(d *schema.ResourceData, m interface{}) error {
@@ -132,8 +132,8 @@ func readGaiaNfsMountSettings(d *schema.ResourceData, m interface{}) error {
     }
     if !showNfsMountSettingsRes.Success {
         if data := showNfsMountSettingsRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -146,7 +146,18 @@ func readGaiaNfsMountSettings(d *schema.ResourceData, m interface{}) error {
 
     log.Println("Read NfsMountSettings - Show JSON = ", safeCopyMap(nfsMountSettings))
 
-        return gaiaReadState(d, resourceGaiaNfsMountSettings().Schema, nfsMountSettings)
+    if v, exists := nfsMountSettings["NFS-Version-4-Settings"]; exists {
+        if settingsMap, ok := v.(map[string]interface{}); ok {
+            if timeout, ok := toInt(settingsMap["timeout"]); ok {
+                _ = d.Set("timeout", timeout)
+            }
+        }
+    }
+    if v, exists := nfsMountSettings["member-id"]; exists {
+        _ = d.Set("member_id", fmt.Sprintf("%v", v))
+    }
+    d.SetId(d.Id())
+    return nil
 }
 
 func updateGaiaNfsMountSettings(d *schema.ResourceData, m interface{}) error {
@@ -204,4 +215,4 @@ func deleteGaiaNfsMountSettings(d *schema.ResourceData, m interface{}) error {
         return nil
     }
 
-    
+

@@ -200,8 +200,8 @@ func readGaiaIgmpInterface(d *schema.ResourceData, m interface{}) error {
     }
     if !showIgmpInterfaceRes.Success {
         if data := showIgmpInterfaceRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -219,112 +219,67 @@ func readGaiaIgmpInterface(d *schema.ResourceData, m interface{}) error {
     log.Println("Read IgmpInterface - Show JSON = ", safeCopyMap(igmpInterface))
 
     if v, exists := igmpInterface["name"]; exists {
-        d.Set("name", fmt.Sprintf("%v", v))
+        _ = d.Set("name", fmt.Sprintf("%v", v))
     }
     if v, exists := igmpInterface["flags"]; exists {
-        d.Set("flags", fmt.Sprintf("%v", v))
+        _ = d.Set("flags", fmt.Sprintf("%v", v))
     }
     if v, exists := igmpInterface["igmp-version"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("igmp_version", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("igmp_version", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("igmp_version", n)
         }
     }
     if v, exists := igmpInterface["loss-robustness"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("loss_robustness", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("loss_robustness", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("loss_robustness", n)
         }
     }
     if v, exists := igmpInterface["query-interval"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("query_interval", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("query_interval", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("query_interval", n)
         }
     }
     if v, exists := igmpInterface["query-response-interval"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("query_response_interval", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("query_response_interval", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("query_response_interval", n)
         }
     }
     if v, exists := igmpInterface["last-member-query-interval"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("last_member_query_interval", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("last_member_query_interval", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("last_member_query_interval", n)
         }
     }
     if v, exists := igmpInterface["num-group-joins"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("num_group_joins", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("num_group_joins", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("num_group_joins", n)
         }
     }
     if v, exists := igmpInterface["num-group-active"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("num_group_active", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("num_group_active", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("num_group_active", n)
         }
     }
     if v, exists := igmpInterface["next-membership-query"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("next_membership_query", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("next_membership_query", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("next_membership_query", n)
         }
     }
     if v, exists := igmpInterface["querier-up-time"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("querier_up_time", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("querier_up_time", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("querier_up_time", n)
         }
     }
     if v, exists := igmpInterface["advertise-address"]; exists {
-        d.Set("advertise_address", fmt.Sprintf("%v", v))
+        _ = d.Set("advertise_address", fmt.Sprintf("%v", v))
     }
     if v, exists := igmpInterface["multicast-protocol"]; exists {
-        d.Set("multicast_protocol", fmt.Sprintf("%v", v))
+        _ = d.Set("multicast_protocol", fmt.Sprintf("%v", v))
     }
     if v, exists := igmpInterface["router-alert"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("router_alert", b)
+            _ = d.Set("router_alert", b)
         } else if s, ok := v.(string); ok {
-            d.Set("router_alert", s == "true")
+            _ = d.Set("router_alert", s == "true")
         }
     }
     d.SetId(d.Id())

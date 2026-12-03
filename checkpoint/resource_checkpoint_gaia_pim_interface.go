@@ -215,8 +215,8 @@ func readGaiaPimInterface(d *schema.ResourceData, m interface{}) error {
     }
     if !showPimInterfaceRes.Success {
         if data := showPimInterfaceRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -230,44 +230,39 @@ func readGaiaPimInterface(d *schema.ResourceData, m interface{}) error {
     log.Println("Read PimInterface - Show JSON = ", safeCopyMap(pimInterface))
 
     if v, exists := pimInterface["name"]; exists {
-        d.Set("name", fmt.Sprintf("%v", v))
+        _ = d.Set("name", fmt.Sprintf("%v", v))
     }
     if v, exists := pimInterface["dr-priority"]; exists {
-        d.Set("dr_priority", fmt.Sprintf("%v", v))
+        _ = d.Set("dr_priority", fmt.Sprintf("%v", v))
     }
     if v, exists := pimInterface["dr-address"]; exists {
-        d.Set("dr_address", fmt.Sprintf("%v", v))
+        _ = d.Set("dr_address", fmt.Sprintf("%v", v))
     }
     if v, exists := pimInterface["mode"]; exists {
-        d.Set("mode", fmt.Sprintf("%v", v))
+        _ = d.Set("mode", fmt.Sprintf("%v", v))
     }
     if v, exists := pimInterface["neighbor-amount"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("neighbor_amount", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("neighbor_amount", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("neighbor_amount", n)
         }
     }
     if v, exists := pimInterface["state"]; exists {
-        d.Set("state", fmt.Sprintf("%v", v))
+        _ = d.Set("state", fmt.Sprintf("%v", v))
     }
     if v, exists := pimInterface["status"]; exists {
-        d.Set("status", fmt.Sprintf("%v", v))
+        _ = d.Set("status", fmt.Sprintf("%v", v))
     }
     if v, exists := pimInterface["member-id"]; exists {
-        d.Set("member_id", fmt.Sprintf("%v", v))
+        _ = d.Set("member_id", fmt.Sprintf("%v", v))
     }
     if v, exists := pimInterface["enable-virtual-address"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("enable_virtual_address", b)
+            _ = d.Set("enable_virtual_address", b)
         }
     }
     if v, exists := pimInterface["ip-reachability-detection"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("ip_reachability_detection", b)
+            _ = d.Set("ip_reachability_detection", b)
         }
     }
     if v, exists := pimInterface["neighbor-filter"]; exists {
@@ -280,7 +275,7 @@ func readGaiaPimInterface(d *schema.ResourceData, m interface{}) error {
                     })
                 }
             }
-            d.Set("neighbor_filter", result)
+            _ = d.Set("neighbor_filter", result)
         }
     }
     d.SetId(d.Id())

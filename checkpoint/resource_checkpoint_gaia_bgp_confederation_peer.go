@@ -10,7 +10,7 @@ import (
 
 )
 func resourceGaiaBgpConfederationPeer() *schema.Resource {   
-    return gaiaReadResource("bgp-confederation-peer", &schema.Resource{
+    return &schema.Resource{
         Create: createGaiaBgpConfederationPeer,
         Read:   readGaiaBgpConfederationPeer,
         Update: updateGaiaBgpConfederationPeer,
@@ -167,7 +167,7 @@ func resourceGaiaBgpConfederationPeer() *schema.Resource {
                 Description: `Specifies the default weight associated with each route accepted from this peer. This can be overriden by the weight specified in the import policy.`,
             },
         },
-    })
+    }
 }
 
 func createGaiaBgpConfederationPeer(d *schema.ResourceData, m interface{}) error {
@@ -369,8 +369,8 @@ func readGaiaBgpConfederationPeer(d *schema.ResourceData, m interface{}) error {
     }
     if !showBgpConfederationPeerRes.Success {
         if data := showBgpConfederationPeerRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -383,7 +383,133 @@ func readGaiaBgpConfederationPeer(d *schema.ResourceData, m interface{}) error {
 
     log.Println("Read BgpConfederationPeer - Show JSON = ", safeCopyMap(bgpConfederationPeer))
 
-        return gaiaReadState(d, resourceGaiaBgpConfederationPeer().Schema, bgpConfederationPeer)
+    if v, exists := bgpConfederationPeer["accept-routes"]; exists {
+        _ = d.Set("accept_routes", fmt.Sprintf("%v", v))
+    }
+    if v, exists := bgpConfederationPeer["authtype"]; exists {
+        if _m, _ok := v.(map[string]interface{}); _ok {
+            _ = d.Set("authtype", []interface{}{map[string]interface{}{
+                "type":   func() string { if _v, _ok := _m["type"]; _ok && _v != nil { return fmt.Sprintf("%v", _v) }; return "" }(),
+                "secret": func() string { if _v, _ok := _m["secret"]; _ok && _v != nil { return fmt.Sprintf("%v", _v) }; return "" }(),
+            }})
+        }
+    }
+    if v, exists := bgpConfederationPeer["capability"]; exists {
+        _ = d.Set("capability", fmt.Sprintf("%v", v))
+    }
+    if v, exists := bgpConfederationPeer["comment"]; exists {
+        _ = d.Set("comment", fmt.Sprintf("%v", v))
+    }
+    if v, exists := bgpConfederationPeer["enable-graceful-restart"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("enable_graceful_restart", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("enable_graceful_restart", s == "true")
+        }
+    }
+    if v, exists := bgpConfederationPeer["graceful-restart-stalepath-time"]; exists {
+        if n, ok := toInt(v); ok {
+            _ = d.Set("graceful_restart_stalepath_time", n)
+        }
+    }
+    if v, exists := bgpConfederationPeer["holdtime"]; exists {
+        if n, ok := toInt(v); ok {
+            _ = d.Set("holdtime", n)
+        }
+    }
+    if v, exists := bgpConfederationPeer["enable-ignore-first-ashop"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("enable_ignore_first_ashop", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("enable_ignore_first_ashop", s == "true")
+        }
+    }
+    if v, exists := bgpConfederationPeer["keepalive"]; exists {
+        if n, ok := toInt(v); ok {
+            _ = d.Set("keepalive", n)
+        }
+    }
+    if v, exists := bgpConfederationPeer["local-address"]; exists {
+        _ = d.Set("local_address", fmt.Sprintf("%v", v))
+    }
+    if v, exists := bgpConfederationPeer["enable-log-state-transitions"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("enable_log_state_transitions", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("enable_log_state_transitions", s == "true")
+        }
+    }
+    if v, exists := bgpConfederationPeer["enable-log-warnings"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("enable_log_warnings", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("enable_log_warnings", s == "true")
+        }
+    }
+    if v, exists := bgpConfederationPeer["enable-no-aggregator-id"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("enable_no_aggregator_id", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("enable_no_aggregator_id", s == "true")
+        }
+    }
+    if v, exists := bgpConfederationPeer["outgoing-interface"]; exists {
+        _ = d.Set("outgoing_interface", fmt.Sprintf("%v", v))
+    }
+    if v, exists := bgpConfederationPeer["enable-passive-tcp"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("enable_passive_tcp", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("enable_passive_tcp", s == "true")
+        }
+    }
+    if v, exists := bgpConfederationPeer["peer"]; exists {
+        _ = d.Set("peer", fmt.Sprintf("%v", v))
+    }
+    if v, exists := bgpConfederationPeer["enable-ping"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("enable_ping", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("enable_ping", s == "true")
+        }
+    }
+    if v, exists := bgpConfederationPeer["enable-route-refresh"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("enable_route_refresh", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("enable_route_refresh", s == "true")
+        }
+    }
+    if v, exists := bgpConfederationPeer["enable-send-keepalives"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("enable_send_keepalives", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("enable_send_keepalives", s == "true")
+        }
+    }
+    if v, exists := bgpConfederationPeer["throttle-count"]; exists {
+        if n, ok := toInt(v); ok {
+            _ = d.Set("throttle_count", n)
+        }
+    }
+    if v, exists := bgpConfederationPeer["trace"]; exists {
+        if list, ok := v.([]interface{}); ok {
+            _ = d.Set("trace", list)
+        }
+    }
+    if v, exists := bgpConfederationPeer["member-as"]; exists {
+        _ = d.Set("member_as", fmt.Sprintf("%v", v))
+    }
+    if v, exists := bgpConfederationPeer["peer-type"]; exists {
+        _ = d.Set("peer_type", fmt.Sprintf("%v", v))
+    }
+    if v, exists := bgpConfederationPeer["weight"]; exists {
+        if n, ok := toInt(v); ok {
+            _ = d.Set("weight", n)
+        }
+    }
+    d.SetId(d.Id())
+    return nil
 }
 
 func updateGaiaBgpConfederationPeer(d *schema.ResourceData, m interface{}) error {

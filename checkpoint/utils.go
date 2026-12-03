@@ -7,11 +7,25 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"io/ioutil"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 )
 
 //var lock sync.Mutex
+
+// toInt converts an API numeric value (JSON number or numeric string) to an int.
+// It returns false for non-numeric values, such as "default" or "never".
+func toInt(raw interface{}) (int, bool) {
+	switch v := raw.(type) {
+	case float64:
+		return int(v), true
+	case string:
+		n, err := strconv.Atoi(strings.TrimSpace(v))
+		return n, err == nil
+	}
+	return 0, false
+}
 
 const (
 	DefaultSessionFilename = "sid.json"

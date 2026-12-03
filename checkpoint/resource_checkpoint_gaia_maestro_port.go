@@ -215,8 +215,8 @@ func readGaiaMaestroPort(d *schema.ResourceData, m interface{}) error {
     }
     if !showMaestroPortRes.Success {
         if data := showMaestroPortRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -230,67 +230,62 @@ func readGaiaMaestroPort(d *schema.ResourceData, m interface{}) error {
     log.Println("Read MaestroPort - Show JSON = ", safeCopyMap(maestroPort))
 
     if v, exists := maestroPort["id"]; exists {
-        d.Set("resource_id", fmt.Sprintf("%v", v))
+        _ = d.Set("resource_id", fmt.Sprintf("%v", v))
     }
     if v, exists := maestroPort["site"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("site", int(f))
+        if n, ok := toInt(v); ok {
+            _ = d.Set("site", n)
         }
     }
     if v, exists := maestroPort["interface-name"]; exists {
-        d.Set("interface_name", fmt.Sprintf("%v", v))
+        _ = d.Set("interface_name", fmt.Sprintf("%v", v))
     }
     if v, exists := maestroPort["type"]; exists {
-        d.Set("type", fmt.Sprintf("%v", v))
+        _ = d.Set("type", fmt.Sprintf("%v", v))
     }
     if v, exists := maestroPort["qsfp-mode"]; exists {
-        d.Set("qsfp_mode", fmt.Sprintf("%v", v))
+        _ = d.Set("qsfp_mode", fmt.Sprintf("%v", v))
     }
     if v, exists := maestroPort["enabled"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("enabled", b)
+            _ = d.Set("enabled", b)
         } else if s, ok := v.(string); ok {
-            d.Set("enabled", s == "true")
+            _ = d.Set("enabled", s == "true")
         }
     }
     if v, exists := maestroPort["link-state"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("link_state", b)
+            _ = d.Set("link_state", b)
         } else if s, ok := v.(string); ok {
-            d.Set("link_state", s == "true")
+            _ = d.Set("link_state", s == "true")
         }
     }
     if v, exists := maestroPort["auto-negotiation"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("auto_negotiation", b)
+            _ = d.Set("auto_negotiation", b)
         } else if s, ok := v.(string); ok {
-            d.Set("auto_negotiation", s == "true")
+            _ = d.Set("auto_negotiation", s == "true")
         }
     }
     if v, exists := maestroPort["transceiver-state"]; exists {
-        d.Set("transceiver_state", fmt.Sprintf("%v", v))
+        _ = d.Set("transceiver_state", fmt.Sprintf("%v", v))
     }
     if v, exists := maestroPort["operating-speed"]; exists {
-        d.Set("operating_speed", fmt.Sprintf("%v", v))
+        _ = d.Set("operating_speed", fmt.Sprintf("%v", v))
     }
     if v, exists := maestroPort["mtu"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("mtu", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("mtu", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("mtu", n)
         }
     }
     if v, exists := maestroPort["rx-frames"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("rx_frames", int(f))
+        if n, ok := toInt(v); ok {
+            _ = d.Set("rx_frames", n)
         }
     }
     if v, exists := maestroPort["tx-frames"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("tx_frames", int(f))
+        if n, ok := toInt(v); ok {
+            _ = d.Set("tx_frames", n)
         }
     }
     if v, exists := maestroPort["orchestrator-id"]; exists {
@@ -303,7 +298,7 @@ func readGaiaMaestroPort(d *schema.ResourceData, m interface{}) error {
                     out = append(out, item)
                 }
             }
-            d.Set("orchestrator_id", out)
+            _ = d.Set("orchestrator_id", out)
         }
     }
     d.SetId(d.Id())

@@ -10,7 +10,7 @@ import (
 
 )
 func resourceGaiaDns() *schema.Resource {   
-    return gaiaReadResource("dns", &schema.Resource{
+    return &schema.Resource{
         Create: createGaiaDns,
         Read:   readGaiaDns,
         Update: updateGaiaDns,
@@ -95,7 +95,7 @@ func resourceGaiaDns() *schema.Resource {
                 Description: `Relevant for commands on Scalable and ElasticXL platforms only.<br>When member-id is provided in the login request,<br>show commands during the session will be executed on the specified member,<br>unless a different member-id is provided in a successive requests<br>Set operations will be performed on all members`,
             },
         },
-    })
+    }
 }
 
 func createGaiaDns(d *schema.ResourceData, m interface{}) error {
@@ -229,8 +229,8 @@ func readGaiaDns(d *schema.ResourceData, m interface{}) error {
     }
     if !showDnsRes.Success {
         if data := showDnsRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -243,7 +243,51 @@ func readGaiaDns(d *schema.ResourceData, m interface{}) error {
 
     log.Println("Read Dns - Show JSON = ", safeCopyMap(dns))
 
-        return gaiaReadState(d, resourceGaiaDns().Schema, dns)
+    if v, exists := dns["primary"]; exists {
+        _ = d.Set("primary", fmt.Sprintf("%v", v))
+    }
+    if v, exists := dns["secondary"]; exists {
+        _ = d.Set("secondary", fmt.Sprintf("%v", v))
+    }
+    if v, exists := dns["tertiary"]; exists {
+        _ = d.Set("tertiary", fmt.Sprintf("%v", v))
+    }
+    if v, exists := dns["suffix"]; exists {
+        _ = d.Set("suffix", fmt.Sprintf("%v", v))
+    }
+    if v, exists := dns["forwarding-domains"]; exists {
+        if items, ok := v.([]interface{}); ok {
+            out := make([]interface{}, 0, len(items))
+            for _, item := range items {
+                if m, ok := item.(map[string]interface{}); ok {
+                    out = append(out, map[string]interface{}{
+                        "primary":   fmt.Sprintf("%v", m["primary"]),
+                        "secondary": fmt.Sprintf("%v", m["secondary"]),
+                        "tertiary":  fmt.Sprintf("%v", m["tertiary"]),
+                        "suffix":    fmt.Sprintf("%v", m["suffix"]),
+                    })
+                }
+            }
+            _ = d.Set("forwarding_domains", out)
+        }
+    }
+    if v, exists := dns["listening-interfaces"]; exists {
+        switch val := v.(type) {
+        case []interface{}:
+            _ = d.Set("listening_interfaces", val)
+        case string:
+            _ = d.Set("listening_interfaces", []interface{}{val})
+        default:
+            _ = d.Set("listening_interfaces", []interface{}{})
+        }
+    }
+    if v, exists := dns["virtual-system-id"]; exists {
+        if n, ok := toInt(v); ok {
+            _ = d.Set("virtual_system_id", n)
+        }
+    }
+    d.SetId(d.Id())
+    return nil
 }
 
 func updateGaiaDns(d *schema.ResourceData, m interface{}) error {

@@ -428,8 +428,8 @@ func readGaiaMaestroSecurityGroup(d *schema.ResourceData, m interface{}) error {
     }
     if !showMaestroSecurityGroupRes.Success {
         if data := showMaestroSecurityGroupRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -443,13 +443,8 @@ func readGaiaMaestroSecurityGroup(d *schema.ResourceData, m interface{}) error {
     log.Println("Read MaestroSecurityGroup - Show JSON = ", safeCopyMap(maestroSecurityGroup))
 
     if v, exists := maestroSecurityGroup["id"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("resource_id", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("resource_id", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("resource_id", n)
         }
     }
     if v, exists := maestroSecurityGroup["interfaces"]; exists {
@@ -464,7 +459,7 @@ func readGaiaMaestroSecurityGroup(d *schema.ResourceData, m interface{}) error {
                     })
                 }
             }
-            d.Set("interfaces", out)
+            _ = d.Set("interfaces", out)
         }
     }
     if v, exists := maestroSecurityGroup["gateways"]; exists {
@@ -478,7 +473,7 @@ func readGaiaMaestroSecurityGroup(d *schema.ResourceData, m interface{}) error {
                     })
                 }
             }
-            d.Set("gateways", out)
+            _ = d.Set("gateways", out)
         }
     }
     if v, exists := maestroSecurityGroup["sites"]; exists {
@@ -492,12 +487,12 @@ func readGaiaMaestroSecurityGroup(d *schema.ResourceData, m interface{}) error {
                     })
                 }
             }
-            d.Set("sites", out)
+            _ = d.Set("sites", out)
         }
     }
     if v, exists := maestroSecurityGroup["ftw-configuration"]; exists {
         if m, ok := v.(map[string]interface{}); ok {
-            d.Set("ftw_configuration", []interface{}{map[string]interface{}{
+            _ = d.Set("ftw_configuration", []interface{}{map[string]interface{}{
                 "hostname":          fmt.Sprintf("%v", m["hostname"]),
                 "is_vsx":            func() bool { b, _ := m["is-vsx"].(bool); return b }(),
                 "one_time_password": fmt.Sprintf("%v", m["one-time-password"]),
@@ -507,7 +502,7 @@ func readGaiaMaestroSecurityGroup(d *schema.ResourceData, m interface{}) error {
     }
     if v, exists := maestroSecurityGroup["mgmt-connectivity"]; exists {
         if m, ok := v.(map[string]interface{}); ok {
-            d.Set("mgmt_connectivity", []interface{}{map[string]interface{}{
+            _ = d.Set("mgmt_connectivity", []interface{}{map[string]interface{}{
                 "ipv4_address":         fmt.Sprintf("%v", m["ipv4-address"]),
                 "ipv6_address":         fmt.Sprintf("%v", m["ipv6-address"]),
                 "ipv4_mask_length":     func() int { if f, ok := m["ipv4-mask-length"].(float64); ok { return int(f) }; return 0 }(),
@@ -519,14 +514,14 @@ func readGaiaMaestroSecurityGroup(d *schema.ResourceData, m interface{}) error {
     }
     if v, exists := maestroSecurityGroup["mgmt-interface-settings"]; exists {
         if m, ok := v.(map[string]interface{}); ok {
-            d.Set("mgmt_interface_settings", []interface{}{map[string]interface{}{
+            _ = d.Set("mgmt_interface_settings", []interface{}{map[string]interface{}{
                 "create_mgmt_as_bond": func() bool { b, _ := m["create-mgmt-as-bond"].(bool); return b }(),
                 "bond_mode":          fmt.Sprintf("%v", m["bond-mode"]),
             }})
         }
     }
     if v, exists := maestroSecurityGroup["description"]; exists {
-        d.Set("description", fmt.Sprintf("%v", v))
+        _ = d.Set("description", fmt.Sprintf("%v", v))
     }
     d.SetId(d.Id())
     return nil

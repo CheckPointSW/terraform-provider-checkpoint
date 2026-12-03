@@ -197,8 +197,8 @@ func readGaiaTacacs(d *schema.ResourceData, m interface{}) error {
     }
     if !showTacacsRes.Success {
         if data := showTacacsRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -213,15 +213,15 @@ func readGaiaTacacs(d *schema.ResourceData, m interface{}) error {
 
     if v, exists := tacacs["enabled"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("enabled", b)
+            _ = d.Set("enabled", b)
         } else if s, ok := v.(string); ok {
-            d.Set("enabled", s == "true")
+            _ = d.Set("enabled", s == "true")
         }
     }
     if v, exists := tacacs["super-user-uid"]; exists {
-        value, err := gaiaReadValue(v, resourceGaiaTacacs().Schema["super_user_uid"], "super_user_uid", 0)
-        if err != nil { return err }
-        if err := d.Set("super_user_uid", value); err != nil { return err }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("super_user_uid", n)
+        }
     }
     if v, exists := tacacs["servers"]; exists {
         if rawList, ok := v.([]interface{}); ok {
@@ -233,7 +233,7 @@ func readGaiaTacacs(d *schema.ResourceData, m interface{}) error {
                     rawList[i] = m
                 }
             }
-            d.Set("servers", rawList)
+            _ = d.Set("servers", rawList)
         }
     }
     d.SetId(d.Id())

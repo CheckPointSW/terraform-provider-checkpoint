@@ -10,7 +10,7 @@ import (
 
 )
 func resourceGaiaBgpExternalPeer() *schema.Resource {   
-    return gaiaReadResource("bgp-external-peer", &schema.Resource{
+    return &schema.Resource{
         Create: createGaiaBgpExternalPeer,
         Read:   readGaiaBgpExternalPeer,
         Update: updateGaiaBgpExternalPeer,
@@ -379,7 +379,7 @@ func resourceGaiaBgpExternalPeer() *schema.Resource {
                 Description: `N/A`,
             },
         },
-    })
+    }
 }
 
 func createGaiaBgpExternalPeer(d *schema.ResourceData, m interface{}) error {
@@ -743,8 +743,8 @@ func readGaiaBgpExternalPeer(d *schema.ResourceData, m interface{}) error {
     }
     if !showBgpExternalPeerRes.Success {
         if data := showBgpExternalPeerRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -757,7 +757,186 @@ func readGaiaBgpExternalPeer(d *schema.ResourceData, m interface{}) error {
 
     log.Println("Read BgpExternalPeer - Show JSON = ", safeCopyMap(bgpExternalPeer))
 
-        return gaiaReadState(d, resourceGaiaBgpExternalPeer().Schema, bgpExternalPeer)
+    if v, exists := bgpExternalPeer["accept-routes"]; exists {
+        _ = d.Set("accept_routes", fmt.Sprintf("%v", v))
+    }
+    if v, exists := bgpExternalPeer["authtype"]; exists {
+        _ = d.Set("authtype", v)
+    }
+    if v, exists := bgpExternalPeer["capability"]; exists {
+        _ = d.Set("capability", fmt.Sprintf("%v", v))
+    }
+    if v, exists := bgpExternalPeer["comment"]; exists {
+        _ = d.Set("comment", fmt.Sprintf("%v", v))
+    }
+    if v, exists := bgpExternalPeer["enable-graceful-restart"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("enable_graceful_restart", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("enable_graceful_restart", s == "true")
+        }
+    }
+    if v, exists := bgpExternalPeer["graceful-restart-stalepath-time"]; exists {
+        _ = d.Set("graceful_restart_stalepath_time", fmt.Sprintf("%v", v))
+    }
+    if v, exists := bgpExternalPeer["holdtime"]; exists {
+        _ = d.Set("holdtime", fmt.Sprintf("%v", v))
+    }
+    if v, exists := bgpExternalPeer["enable-ignore-first-ashop"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("enable_ignore_first_ashop", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("enable_ignore_first_ashop", s == "true")
+        }
+    }
+    if v, exists := bgpExternalPeer["keepalive"]; exists {
+        _ = d.Set("keepalive", fmt.Sprintf("%v", v))
+    }
+    if v, exists := bgpExternalPeer["local-address"]; exists {
+        _ = d.Set("local_address", fmt.Sprintf("%v", v))
+    }
+    if v, exists := bgpExternalPeer["enable-log-state-transitions"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("enable_log_state_transitions", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("enable_log_state_transitions", s == "true")
+        }
+    }
+    if v, exists := bgpExternalPeer["enable-log-warnings"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("enable_log_warnings", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("enable_log_warnings", s == "true")
+        }
+    }
+    if v, exists := bgpExternalPeer["enable-no-aggregator-id"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("enable_no_aggregator_id", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("enable_no_aggregator_id", s == "true")
+        }
+    }
+    if v, exists := bgpExternalPeer["outgoing-interface"]; exists {
+        _ = d.Set("outgoing_interface", fmt.Sprintf("%v", v))
+    }
+    if v, exists := bgpExternalPeer["enable-passive-tcp"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("enable_passive_tcp", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("enable_passive_tcp", s == "true")
+        }
+    }
+    if v, exists := bgpExternalPeer["peer"]; exists {
+        _ = d.Set("peer", fmt.Sprintf("%v", v))
+    }
+    if v, exists := bgpExternalPeer["enable-ping"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("enable_ping", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("enable_ping", s == "true")
+        }
+    }
+    if v, exists := bgpExternalPeer["enable-route-refresh"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("enable_route_refresh", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("enable_route_refresh", s == "true")
+        }
+    }
+    if v, exists := bgpExternalPeer["enable-send-keepalives"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("enable_send_keepalives", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("enable_send_keepalives", s == "true")
+        }
+    }
+    if v, exists := bgpExternalPeer["throttle-count"]; exists {
+        _ = d.Set("throttle_count", fmt.Sprintf("%v", v))
+    }
+    if v, exists := bgpExternalPeer["trace"]; exists {
+        if list, ok := v.([]interface{}); ok {
+            _ = d.Set("trace", list)
+        }
+    }
+    if v, exists := bgpExternalPeer["peer-type"]; exists {
+        _ = d.Set("peer_type", fmt.Sprintf("%v", v))
+    }
+    if v, exists := bgpExternalPeer["enable-accept-med"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("enable_accept_med", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("enable_accept_med", s == "true")
+        }
+    }
+    if v, exists := bgpExternalPeer["allowas-in-count"]; exists {
+        _ = d.Set("allowas_in_count", fmt.Sprintf("%v", v))
+    }
+    if v, exists := bgpExternalPeer["enable-as-override"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("enable_as_override", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("enable_as_override", s == "true")
+        }
+    }
+    if v, exists := bgpExternalPeer["aspath-prepend-count"]; exists {
+        _ = d.Set("aspath_prepend_count", fmt.Sprintf("%v", v))
+    }
+    if v, exists := bgpExternalPeer["export-routemap-list"]; exists {
+        if list, ok := v.([]interface{}); ok {
+            _ = d.Set("export_routemap_list", list)
+        }
+    }
+    if v, exists := bgpExternalPeer["inject-routemap-list"]; exists {
+        if list, ok := v.([]interface{}); ok {
+            _ = d.Set("inject_routemap_list", list)
+        }
+    }
+    if v, exists := bgpExternalPeer["import-routemap-list"]; exists {
+        if list, ok := v.([]interface{}); ok {
+            _ = d.Set("import_routemap_list", list)
+        }
+    }
+    if v, exists := bgpExternalPeer["ip-reachability"]; exists {
+        _ = d.Set("ip_reachability", v)
+    }
+    if v, exists := bgpExternalPeer["med-out"]; exists {
+        _ = d.Set("med_out", fmt.Sprintf("%v", v))
+    }
+    if v, exists := bgpExternalPeer["enable-multihop"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("enable_multihop", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("enable_multihop", s == "true")
+        }
+    }
+    if v, exists := bgpExternalPeer["peer-local-as"]; exists {
+        _ = d.Set("peer_local_as", v)
+    }
+    if v, exists := bgpExternalPeer["enable-remove-private-as"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("enable_remove_private_as", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("enable_remove_private_as", s == "true")
+        }
+    }
+    if v, exists := bgpExternalPeer["remote-as"]; exists {
+        _ = d.Set("remote_as", fmt.Sprintf("%v", v))
+    }
+    if v, exists := bgpExternalPeer["send-route-refresh"]; exists {
+        _ = d.Set("send_route_refresh", v)
+    }
+    if v, exists := bgpExternalPeer["enable-suppress-default-originate"]; exists {
+        if b, ok := v.(bool); ok {
+            _ = d.Set("enable_suppress_default_originate", b)
+        } else if s, ok := v.(string); ok {
+            _ = d.Set("enable_suppress_default_originate", s == "true")
+        }
+    }
+    if v, exists := bgpExternalPeer["ttl"]; exists {
+        _ = d.Set("ttl", fmt.Sprintf("%v", v))
+    }
+    d.SetId(d.Id())
+    return nil
 }
 
 func updateGaiaBgpExternalPeer(d *schema.ResourceData, m interface{}) error {
