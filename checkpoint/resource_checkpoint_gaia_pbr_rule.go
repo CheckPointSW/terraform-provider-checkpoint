@@ -15,6 +15,11 @@ func resourceGaiaPbrRule() *schema.Resource {
         Read:   readGaiaPbrRule,
         Update: updateGaiaPbrRule,
         Delete: deleteGaiaPbrRule,
+        Importer: gaiaResourceImporter("pbr-rule", map[string]schema.ValueType{
+            "priority": schema.TypeInt,
+            "virtual_system_id": schema.TypeInt,
+            "member_id": schema.TypeString,
+        }, "priority"),
         Schema: map[string]*schema.Schema{
             "debug": {
                 Type:        schema.TypeBool,
@@ -304,8 +309,8 @@ func readGaiaPbrRule(d *schema.ResourceData, m interface{}) error {
     }
     if !showPbrRuleRes.Success {
         if data := showPbrRuleRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -319,20 +324,15 @@ func readGaiaPbrRule(d *schema.ResourceData, m interface{}) error {
     log.Println("Read PbrRule - Show JSON = ", safeCopyMap(pbrRule))
 
     if v, exists := pbrRule["priority"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("priority", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("priority", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("priority", n)
         }
     }
     if v, exists := pbrRule["match"]; exists {
-        d.Set("match", v)
+        _ = d.Set("match", v)
     }
     if v, exists := pbrRule["action"]; exists {
-        d.Set("action", v)
+        _ = d.Set("action", v)
     }
     d.SetId(d.Id())
     return nil

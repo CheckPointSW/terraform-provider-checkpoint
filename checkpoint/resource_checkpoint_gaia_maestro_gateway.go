@@ -15,6 +15,9 @@ func resourceGaiaMaestroGateway() *schema.Resource {
         Read:   readGaiaMaestroGateway,
         Update: updateGaiaMaestroGateway,
         Delete: deleteGaiaMaestroGateway,
+        Importer: gaiaResourceImporter("maestro-gateway", map[string]schema.ValueType{
+            "resource_id": schema.TypeString,
+        }, "resource_id"),
         Schema: map[string]*schema.Schema{
             "debug": {
                 Type:        schema.TypeBool,
@@ -199,8 +202,8 @@ func readGaiaMaestroGateway(d *schema.ResourceData, m interface{}) error {
     }
     if !showMaestroGatewayRes.Success {
         if data := showMaestroGatewayRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -214,34 +217,29 @@ func readGaiaMaestroGateway(d *schema.ResourceData, m interface{}) error {
     log.Println("Read MaestroGateway - Show JSON = ", safeCopyMap(maestroGateway))
 
     if v, exists := maestroGateway["id"]; exists {
-        d.Set("resource_id", fmt.Sprintf("%v", v))
+        _ = d.Set("resource_id", fmt.Sprintf("%v", v))
     }
     if v, exists := maestroGateway["site"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("site", int(f))
+        if n, ok := toInt(v); ok {
+            _ = d.Set("site", n)
         }
     }
     if v, exists := maestroGateway["security-group"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("security_group", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("security_group", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("security_group", n)
         }
     }
     if v, exists := maestroGateway["member-id"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("member_id", int(f))
+        if n, ok := toInt(v); ok {
+            _ = d.Set("member_id", n)
         }
     }
     if v, exists := maestroGateway["model"]; exists {
-        d.Set("model", fmt.Sprintf("%v", v))
+        _ = d.Set("model", fmt.Sprintf("%v", v))
     }
     if v, exists := maestroGateway["version"]; exists {
         if m, ok := v.(map[string]interface{}); ok {
-            d.Set("version", []interface{}{map[string]interface{}{
+            _ = d.Set("version", []interface{}{map[string]interface{}{
                 "major": fmt.Sprintf("%v", m["major"]),
             }})
         }
@@ -257,18 +255,18 @@ func readGaiaMaestroGateway(d *schema.ResourceData, m interface{}) error {
                     })
                 }
             }
-            d.Set("downlink_ports", out)
+            _ = d.Set("downlink_ports", out)
         }
     }
     if v, exists := maestroGateway["description"]; exists {
-        d.Set("description", fmt.Sprintf("%v", v))
+        _ = d.Set("description", fmt.Sprintf("%v", v))
     }
     if v, exists := maestroGateway["state"]; exists {
-        d.Set("state", fmt.Sprintf("%v", v))
+        _ = d.Set("state", fmt.Sprintf("%v", v))
     }
     if v, exists := maestroGateway["weight"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("weight", int(f))
+        if n, ok := toInt(v); ok {
+            _ = d.Set("weight", n)
         }
     }
     d.SetId(d.Id())

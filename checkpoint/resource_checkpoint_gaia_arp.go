@@ -15,6 +15,9 @@ func resourceGaiaArp() *schema.Resource {
         Read:   readGaiaArp,
         Update: updateGaiaArp,
         Delete: deleteGaiaArp,
+        Importer: gaiaResourceImporter("arp", map[string]schema.ValueType{
+            "member_id": schema.TypeString,
+        }),
         Schema: map[string]*schema.Schema{
             "debug": {
                 Type:        schema.TypeBool,
@@ -264,8 +267,8 @@ func readGaiaArp(d *schema.ResourceData, m interface{}) error {
     }
     if !showArpRes.Success {
         if data := showArpRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -280,22 +283,20 @@ func readGaiaArp(d *schema.ResourceData, m interface{}) error {
 
     if v, exists := arp["settings"]; exists {
         if sm, ok := v.(map[string]interface{}); ok {
-            if existing := d.Get("settings"); len(existing.([]interface{})) > 0 {
-                settings := map[string]interface{}{}
-                if val, ok := sm["restriction-level"]; ok {
-                    if f, ok := val.(float64); ok { settings["restriction_level"] = int(f) }
-                }
-                if val, ok := sm["cache-size"]; ok {
-                    if f, ok := val.(float64); ok { settings["cache_size"] = int(f) }
-                }
-                if val, ok := sm["validity-timeout"]; ok {
-                    if f, ok := val.(float64); ok { settings["validity_timeout"] = int(f) }
-                }
-                if val, ok := sm["auto-cache-size"]; ok {
-                    if b, ok := val.(bool); ok { settings["auto_cache_size"] = b }
-                }
-                d.Set("settings", []interface{}{settings})
+            settings := map[string]interface{}{}
+            if val, ok := sm["restriction-level"]; ok {
+                if n, ok := toInt(val); ok { settings["restriction_level"] = n }
             }
+            if val, ok := sm["cache-size"]; ok {
+                if n, ok := toInt(val); ok { settings["cache_size"] = n }
+            }
+            if val, ok := sm["validity-timeout"]; ok {
+                if n, ok := toInt(val); ok { settings["validity_timeout"] = n }
+            }
+            if val, ok := sm["auto-cache-size"]; ok {
+                if b, ok := val.(bool); ok { settings["auto_cache_size"] = b }
+            }
+            _ = d.Set("settings", []interface{}{settings})
         }
     }
     if v, exists := arp["proxy"]; exists {
@@ -321,7 +322,7 @@ func readGaiaArp(d *schema.ResourceData, m interface{}) error {
                     }
                 }
             }
-            d.Set("proxy", out)
+            _ = d.Set("proxy", out)
         }
     }
     if v, exists := arp["static"]; exists {
@@ -341,11 +342,13 @@ func readGaiaArp(d *schema.ResourceData, m interface{}) error {
                     }
                 }
             }
-            d.Set("static", out)
+            _ = d.Set("static", out)
         }
     }
     if v, exists := arp["dynamic"]; exists {
-        d.Set("dynamic", v.([]interface{}))
+        if list, ok := v.([]interface{}); ok {
+            _ = d.Set("dynamic", list)
+        }
     }
     d.SetId(d.Id())
     return nil
@@ -468,4 +471,4 @@ func deleteGaiaArp(d *schema.ResourceData, m interface{}) error {
         return nil
     }
 
-    
+

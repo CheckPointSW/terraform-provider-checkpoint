@@ -15,6 +15,9 @@ func resourceGaiaPasswordPolicy() *schema.Resource {
         Read:   readGaiaPasswordPolicy,
         Update: updateGaiaPasswordPolicy,
         Delete: deleteGaiaPasswordPolicy,
+        Importer: gaiaResourceImporter("password-policy", map[string]schema.ValueType{
+            "member_id": schema.TypeString,
+        }),
         Schema: map[string]*schema.Schema{
             "debug": {
                 Type:        schema.TypeBool,
@@ -334,8 +337,8 @@ func readGaiaPasswordPolicy(d *schema.ResourceData, m interface{}) error {
     }
     if !showPasswordPolicyRes.Success {
         if data := showPasswordPolicyRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -370,12 +373,12 @@ func readGaiaPasswordPolicy(d *schema.ResourceData, m interface{}) error {
                     "failed_attempts_allowed":       fa["failed-attempts-allowed"],
                 }}
             }
-            d.Set("lock_settings", []interface{}{lsMap})
+            _ = d.Set("lock_settings", []interface{}{lsMap})
         }
     }
     if v, exists := passwordPolicy["password-history"]; exists {
         if m, ok := v.(map[string]interface{}); ok {
-            d.Set("password_history", []interface{}{map[string]interface{}{
+            _ = d.Set("password_history", []interface{}{map[string]interface{}{
                 "check_history_enabled":   m["check-history-enabled"],
                 "repeated_history_length": m["repeated-history-length"],
             }})
@@ -383,7 +386,7 @@ func readGaiaPasswordPolicy(d *schema.ResourceData, m interface{}) error {
     }
     if v, exists := passwordPolicy["password-strength"]; exists {
         if m, ok := v.(map[string]interface{}); ok {
-            d.Set("password_strength", []interface{}{map[string]interface{}{
+            _ = d.Set("password_strength", []interface{}{map[string]interface{}{
                 "minimum_length":           m["minimum-length"],
                 "complexity":               m["complexity"],
                 "palindrome_check_enabled": m["palindrome-check-enabled"],
@@ -392,13 +395,13 @@ func readGaiaPasswordPolicy(d *schema.ResourceData, m interface{}) error {
     }
     if v, exists := passwordPolicy["all-users-require-two-factor-authentication"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("all_users_require_two_factor_authentication", b)
+            _ = d.Set("all_users_require_two_factor_authentication", b)
         } else if s, ok := v.(string); ok {
-            d.Set("all_users_require_two_factor_authentication", s == "true")
+            _ = d.Set("all_users_require_two_factor_authentication", s == "true")
         }
     }
     if v, exists := passwordPolicy["member-id"]; exists {
-        d.Set("member_id", fmt.Sprintf("%v", v))
+        _ = d.Set("member_id", fmt.Sprintf("%v", v))
     }
     d.SetId(d.Id())
     return nil

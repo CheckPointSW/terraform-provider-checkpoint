@@ -16,6 +16,9 @@ func resourceGaiaTimeAndDate() *schema.Resource {
         Read:   readGaiaTimeAndDate,
         Update: updateGaiaTimeAndDate,
         Delete: deleteGaiaTimeAndDate,
+        Importer: gaiaResourceImporter("time-and-date", map[string]schema.ValueType{
+            "member_id": schema.TypeString,
+        }),
         Schema: map[string]*schema.Schema{
             "debug": {
                 Type:        schema.TypeBool,
@@ -175,8 +178,8 @@ func readGaiaTimeAndDate(d *schema.ResourceData, m interface{}) error {
     }
     if !showTimeAndDateRes.Success {
         if data := showTimeAndDateRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -189,24 +192,25 @@ func readGaiaTimeAndDate(d *schema.ResourceData, m interface{}) error {
 
     log.Println("Read TimeAndDate - Show JSON = ", safeCopyMap(timeAndDate))
 
-    if v, exists := timeAndDate["date"]; exists {
+    // Import must not turn the observed date into an unmanaged write setting.
+    if v, exists := timeAndDate["date"]; exists && d.Get("date") != "" {
         if s, ok := v.(string); ok {
             if len(s) == 10 && s[2] == '-' && s[5] == '-' {
                 s = s[6:10] + "-" + s[3:5] + "-" + s[0:2]
             }
-            d.Set("date", s)
+            _ = d.Set("date", s)
         }
     }
     if v, exists := timeAndDate["timezone"]; exists {
         if s, ok := v.(string); ok {
-            d.Set("timezone", strings.ReplaceAll(s, " / ", "/"))
+            _ = d.Set("timezone", strings.ReplaceAll(s, " / ", "/"))
         }
     }
     if v, exists := timeAndDate["iso8601"]; exists {
-        d.Set("iso8601", fmt.Sprintf("%v", v))
+        _ = d.Set("iso8601", fmt.Sprintf("%v", v))
     }
     if v, exists := timeAndDate["posix"]; exists {
-        d.Set("posix", fmt.Sprintf("%v", v))
+        _ = d.Set("posix", fmt.Sprintf("%v", v))
     }
     d.SetId(d.Id())
     return nil
@@ -287,4 +291,4 @@ func deleteGaiaTimeAndDate(d *schema.ResourceData, m interface{}) error {
         return nil
     }
 
-    
+

@@ -15,6 +15,9 @@ func resourceGaiaOpenTelemetry() *schema.Resource {
         Read:   readGaiaOpenTelemetry,
         Update: updateGaiaOpenTelemetry,
         Delete: deleteGaiaOpenTelemetry,
+        Importer: gaiaResourceImporter("open-telemetry", map[string]schema.ValueType{
+            "member_id": schema.TypeString,
+        }),
         Schema: map[string]*schema.Schema{
             "debug": {
                 Type:        schema.TypeBool,
@@ -368,8 +371,8 @@ func readGaiaOpenTelemetry(d *schema.ResourceData, m interface{}) error {
     }
     if !showOpenTelemetryRes.Success {
         if data := showOpenTelemetryRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -384,9 +387,9 @@ func readGaiaOpenTelemetry(d *schema.ResourceData, m interface{}) error {
 
     if v, exists := openTelemetry["enabled"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("enabled", b)
+            _ = d.Set("enabled", b)
         } else if s, ok := v.(string); ok {
-            d.Set("enabled", s == "true")
+            _ = d.Set("enabled", s == "true")
         }
     }
     if v, exists := openTelemetry["export-targets"]; exists {
@@ -434,11 +437,13 @@ func readGaiaOpenTelemetry(d *schema.ResourceData, m interface{}) error {
                     out = append(out, entry)
                 }
             }
-            d.Set("export_targets", out)
+            _ = d.Set("export_targets", out)
         }
     }
     if v, exists := openTelemetry["warnings"]; exists {
-        d.Set("warnings", v.([]interface{}))
+        if list, ok := v.([]interface{}); ok {
+            _ = d.Set("warnings", list)
+        }
     }
     if v, exists := openTelemetry["metrics"]; exists {
         if m, ok := v.(map[string]interface{}); ok {
@@ -446,14 +451,14 @@ func readGaiaOpenTelemetry(d *schema.ResourceData, m interface{}) error {
             if ex, ok := m["except"].([]interface{}); ok {
                 exceptList = ex
             }
-            d.Set("metrics", []interface{}{map[string]interface{}{
+            _ = d.Set("metrics", []interface{}{map[string]interface{}{
                 "include": fmt.Sprintf("%v", m["include"]),
                 "except":  exceptList,
             }})
         }
     }
     if v, exists := openTelemetry["member-id"]; exists {
-        d.Set("member_id", fmt.Sprintf("%v", v))
+        _ = d.Set("member_id", fmt.Sprintf("%v", v))
     }
     d.SetId(d.Id())
     return nil

@@ -15,6 +15,9 @@ func resourceGaiaScheduledJobMail() *schema.Resource {
         Read:   readGaiaScheduledJobMail,
         Update: updateGaiaScheduledJobMail,
         Delete: deleteGaiaScheduledJobMail,
+        Importer: gaiaResourceImporter("scheduled-job-mail", map[string]schema.ValueType{
+            "member_id": schema.TypeString,
+        }),
         Schema: map[string]*schema.Schema{
             "debug": {
                 Type:        schema.TypeBool,

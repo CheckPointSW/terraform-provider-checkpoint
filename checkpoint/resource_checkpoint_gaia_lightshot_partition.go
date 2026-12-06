@@ -16,6 +16,9 @@ func resourceGaiaLightshotPartition() *schema.Resource {
         Read:   readGaiaLightshotPartition,
         Update: updateGaiaLightshotPartition,
         Delete: deleteGaiaLightshotPartition,
+        Importer: gaiaResourceImporter("lightshot-partition", map[string]schema.ValueType{
+            "member_id": schema.TypeString,
+        }),
         Schema: map[string]*schema.Schema{
             "debug": {
                 Type:        schema.TypeBool,
@@ -154,8 +157,8 @@ func readGaiaLightshotPartition(d *schema.ResourceData, m interface{}) error {
     }
     if !showLightshotPartitionRes.Success {
         if data := showLightshotPartitionRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -168,23 +171,27 @@ func readGaiaLightshotPartition(d *schema.ResourceData, m interface{}) error {
 
     log.Println("Read LightshotPartition - Show JSON = ", safeCopyMap(lightshotPartition))
 
+    if partition, ok := lightshotPartition["lightshot-partition"].(map[string]interface{}); ok {
+        lightshotPartition = partition
+    }
+
     if v, exists := lightshotPartition["size"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("size", int(f))
+        if n, ok := toInt(v); ok {
+            _ = d.Set("size", n)
         }
     }
     if v, exists := lightshotPartition["used"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("used", int(f))
+        if n, ok := toInt(v); ok {
+            _ = d.Set("used", n)
         }
     }
     if v, exists := lightshotPartition["available"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("available", int(f))
+        if n, ok := toInt(v); ok {
+            _ = d.Set("available", n)
         }
     }
     if v, exists := lightshotPartition["mount-on"]; exists {
-        d.Set("mount_on", fmt.Sprintf("%v", v))
+        _ = d.Set("mount_on", fmt.Sprintf("%v", v))
     }
     d.SetId(d.Id())
     return nil
@@ -257,4 +264,4 @@ func deleteGaiaLightshotPartition(d *schema.ResourceData, m interface{}) error {
         return nil
     }
 
-    
+

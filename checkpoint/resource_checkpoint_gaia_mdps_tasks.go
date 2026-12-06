@@ -15,6 +15,9 @@ func resourceGaiaMdpsTasks() *schema.Resource {
         Read:   readGaiaMdpsTasks,
         Update: updateGaiaMdpsTasks,
         Delete: deleteGaiaMdpsTasks,
+        Importer: gaiaResourceImporter("mdps-tasks", map[string]schema.ValueType{
+            "member_id": schema.TypeString,
+        }),
         Schema: map[string]*schema.Schema{
             "debug": {
                 Type:        schema.TypeBool,
@@ -203,8 +206,8 @@ func readGaiaMdpsTasks(d *schema.ResourceData, m interface{}) error {
     }
     if !showMdpsTasksRes.Success {
         if data := showMdpsTasksRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -218,13 +221,19 @@ func readGaiaMdpsTasks(d *schema.ResourceData, m interface{}) error {
     log.Println("Read MdpsTasks - Show JSON = ", safeCopyMap(mdpsTasks))
 
     if v, exists := mdpsTasks["external-address"]; exists {
-        d.Set("external_address", v.([]interface{}))
+        if list, ok := v.([]interface{}); ok {
+            _ = d.Set("external_address", list)
+        }
     }
     if v, exists := mdpsTasks["os-service"]; exists {
-        d.Set("os_service", v.([]interface{}))
+        if list, ok := v.([]interface{}); ok {
+            _ = d.Set("os_service", list)
+        }
     }
     if v, exists := mdpsTasks["os-process"]; exists {
-        d.Set("os_process", v.([]interface{}))
+        if list, ok := v.([]interface{}); ok {
+            _ = d.Set("os_process", list)
+        }
     }
     if v, exists := mdpsTasks["cp-port-protocol"]; exists {
         if items, ok := v.([]interface{}); ok {
@@ -241,11 +250,11 @@ func readGaiaMdpsTasks(d *schema.ResourceData, m interface{}) error {
                     })
                 }
             }
-            d.Set("cp_port_protocol", out)
+            _ = d.Set("cp_port_protocol", out)
         }
     }
     if v, exists := mdpsTasks["member-id"]; exists {
-        d.Set("member_id", fmt.Sprintf("%v", v))
+        _ = d.Set("member_id", fmt.Sprintf("%v", v))
     }
     d.SetId(d.Id())
     return nil

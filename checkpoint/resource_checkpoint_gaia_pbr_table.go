@@ -16,6 +16,11 @@ func resourceGaiaPbrTable() *schema.Resource {
         Read:   readGaiaPbrTable,
         Update: updateGaiaPbrTable,
         Delete: deleteGaiaPbrTable,
+        Importer: gaiaResourceImporter("pbr-table", map[string]schema.ValueType{
+            "table": schema.TypeString,
+            "virtual_system_id": schema.TypeInt,
+            "member_id": schema.TypeString,
+        }, "table"),
         Schema: map[string]*schema.Schema{
             "debug": {
                 Type:        schema.TypeBool,
@@ -272,8 +277,8 @@ func readGaiaPbrTable(d *schema.ResourceData, m interface{}) error {
     }
     if !showPbrTableRes.Success {
         if data := showPbrTableRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -287,46 +292,33 @@ func readGaiaPbrTable(d *schema.ResourceData, m interface{}) error {
     log.Println("Read PbrTable - Show JSON = ", safeCopyMap(pbrTable))
 
     if v, exists := pbrTable["table"]; exists {
-        d.Set("table", fmt.Sprintf("%v", v))
+        _ = d.Set("table", fmt.Sprintf("%v", v))
     }
     if v, exists := pbrTable["from-static-route"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("from_static_route", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("from_static_route", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("from_static_route", n)
         }
     }
     if v, exists := pbrTable["to-static-route"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("to_static_route", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("to_static_route", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("to_static_route", n)
         }
     }
     if v, exists := pbrTable["total-static-routes"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("total_static_routes", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("total_static_routes", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("total_static_routes", n)
         }
     }
     if v, exists := pbrTable["static-routes"]; exists {
-        d.Set("static_routes", v.([]interface{}))
+        if list, ok := v.([]interface{}); ok {
+            _ = d.Set("static_routes", list)
+        }
     }
     if v, exists := pbrTable["member-id"]; exists {
-        d.Set("member_id", fmt.Sprintf("%v", v))
+        _ = d.Set("member_id", fmt.Sprintf("%v", v))
     }
     if v, exists := pbrTable["virtual-system-id"]; exists {
-        d.Set("virtual_system_id", fmt.Sprintf("%v", v))
+        _ = d.Set("virtual_system_id", fmt.Sprintf("%v", v))
     }
     d.SetId(d.Id())
     return nil

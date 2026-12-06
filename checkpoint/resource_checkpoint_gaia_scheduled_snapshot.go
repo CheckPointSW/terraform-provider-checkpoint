@@ -15,6 +15,9 @@ func resourceGaiaScheduledSnapshot() *schema.Resource {
         Read:   readGaiaScheduledSnapshot,
         Update: updateGaiaScheduledSnapshot,
         Delete: deleteGaiaScheduledSnapshot,
+        Importer: gaiaResourceImporter("scheduled-snapshot", map[string]schema.ValueType{
+            "member_id": schema.TypeString,
+        }),
         Schema: map[string]*schema.Schema{
             "debug": {
                 Type:        schema.TypeBool,
@@ -340,8 +343,8 @@ func readGaiaScheduledSnapshot(d *schema.ResourceData, m interface{}) error {
     }
     if !showScheduledSnapshotRes.Success {
         if data := showScheduledSnapshotRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -356,28 +359,77 @@ func readGaiaScheduledSnapshot(d *schema.ResourceData, m interface{}) error {
 
     if v, exists := scheduledSnapshot["enabled"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("enabled", b)
+            _ = d.Set("enabled", b)
         } else if s, ok := v.(string); ok {
-            d.Set("enabled", s == "true")
+            _ = d.Set("enabled", s == "true")
         }
     }
     if v, exists := scheduledSnapshot["name-prefix"]; exists {
-        d.Set("name_prefix", fmt.Sprintf("%v", v))
+        _ = d.Set("name_prefix", fmt.Sprintf("%v", v))
     }
     if v, exists := scheduledSnapshot["description"]; exists {
-        d.Set("description", fmt.Sprintf("%v", v))
+        _ = d.Set("description", fmt.Sprintf("%v", v))
     }
-    if v, exists := scheduledSnapshot["host"]; exists {
-        d.Set("host", v)
+    if block, ok := scheduledSnapshot["host"].(map[string]interface{}); ok {
+        host := make(map[string]interface{})
+        if value, exists := block["ip-address"]; exists && value != nil {
+            host["ip_address"] = fmt.Sprintf("%v", value)
+        }
+        if password, ok := d.GetOk("host.0.password"); ok {
+            host["password"] = password
+        }
+        if value, exists := block["target"]; exists && value != nil {
+            host["target"] = fmt.Sprintf("%v", value)
+        }
+        if value, exists := block["upload-path"]; exists && value != nil {
+            host["upload_path"] = fmt.Sprintf("%v", value)
+        }
+        if value, exists := block["username"]; exists && value != nil {
+            host["username"] = fmt.Sprintf("%v", value)
+        }
+        _ = d.Set("host", []interface{}{host})
     }
-    if v, exists := scheduledSnapshot["recurrence"]; exists {
-        d.Set("recurrence", v)
+    if block, ok := scheduledSnapshot["recurrence"].(map[string]interface{}); ok {
+        recurrence := make(map[string]interface{})
+        if list, ok := block["days"].([]interface{}); ok {
+            recurrence["days"] = list
+        }
+        if list, ok := block["months"].([]interface{}); ok {
+            recurrence["months"] = list
+        }
+        if value, exists := block["pattern"]; exists && value != nil {
+            recurrence["pattern"] = fmt.Sprintf("%v", value)
+        }
+        if timeResponse, ok := block["time"].(map[string]interface{}); ok {
+            time := make(map[string]interface{})
+            if n, ok := toInt(timeResponse["hour"]); ok {
+                time["hour"] = n
+            }
+            if n, ok := toInt(timeResponse["minute"]); ok {
+                time["minute"] = n
+            }
+            recurrence["time"] = []interface{}{time}
+        }
+        if list, ok := block["weekdays"].([]interface{}); ok {
+            recurrence["weekdays"] = list
+        }
+        _ = d.Set("recurrence", []interface{}{recurrence})
     }
-    if v, exists := scheduledSnapshot["retention-policy"]; exists {
-        d.Set("retention_policy", v)
+    if block, ok := scheduledSnapshot["retention-policy"].(map[string]interface{}); ok {
+        retentionpolicy := make(map[string]interface{})
+        if n, ok := toInt(block["keep-disk-space-above-in-gb"]); ok {
+            retentionpolicy["keep_disk_space_above_in_gb"] = n
+        }
+        if n, ok := toInt(block["max-snapshots-to-keep"]); ok {
+            retentionpolicy["max_snapshots_to_keep"] = n
+        }
+        if n, ok := toInt(block["min-snapshots-to-keep"]); ok {
+            retentionpolicy["min_snapshots_to_keep"] = n
+        }
+        _ = d.Set("retention_policy", []interface{}{retentionpolicy})
     }
     if v, exists := scheduledSnapshot["member-id"]; exists {
-        d.Set("member_id", fmt.Sprintf("%v", v))
+        _ = d.Set("member_id", fmt.Sprintf("%v", v))
     }
     d.SetId(d.Id())
     return nil

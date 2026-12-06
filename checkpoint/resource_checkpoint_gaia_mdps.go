@@ -15,6 +15,9 @@ func resourceGaiaMdps() *schema.Resource {
         Read:   readGaiaMdps,
         Update: updateGaiaMdps,
         Delete: deleteGaiaMdps,
+        Importer: gaiaResourceImporter("mdps", map[string]schema.ValueType{
+            "member_id": schema.TypeString,
+        }),
         Schema: map[string]*schema.Schema{
             "debug": {
                 Type:        schema.TypeBool,
@@ -204,8 +207,8 @@ func readGaiaMdps(d *schema.ResourceData, m interface{}) error {
     }
     if !showMdpsRes.Success {
         if data := showMdpsRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -220,7 +223,7 @@ func readGaiaMdps(d *schema.ResourceData, m interface{}) error {
 
     if v, exists := mdps["separation-interfaces"]; exists {
         if m, ok := v.(map[string]interface{}); ok {
-            d.Set("separation_interfaces", []interface{}{map[string]interface{}{
+            _ = d.Set("separation_interfaces", []interface{}{map[string]interface{}{
                 "management": fmt.Sprintf("%v", m["management"]),
                 "sync":       fmt.Sprintf("%v", m["sync"]),
             }})
@@ -228,7 +231,7 @@ func readGaiaMdps(d *schema.ResourceData, m interface{}) error {
     }
     if v, exists := mdps["routing-separation"]; exists {
         if m, ok := v.(map[string]interface{}); ok {
-            d.Set("routing_separation", []interface{}{map[string]interface{}{
+            _ = d.Set("routing_separation", []interface{}{map[string]interface{}{
                 "enabled": m["enabled"],
             }})
         }
@@ -236,17 +239,17 @@ func readGaiaMdps(d *schema.ResourceData, m interface{}) error {
     if v, exists := mdps["resource-separation"]; exists {
         if m, ok := v.(map[string]interface{}); ok {
             cpus := 0
-            if f, ok := m["allocated-cpus"].(float64); ok {
-                cpus = int(f)
+            if n, ok := toInt(m["allocated-cpus"]); ok {
+                cpus = n
             }
-            d.Set("resource_separation", []interface{}{map[string]interface{}{
+            _ = d.Set("resource_separation", []interface{}{map[string]interface{}{
                 "enabled":        m["enabled"],
                 "allocated_cpus": cpus,
             }})
         }
     }
     if v, exists := mdps["member-id"]; exists {
-        d.Set("member_id", fmt.Sprintf("%v", v))
+        _ = d.Set("member_id", fmt.Sprintf("%v", v))
     }
     d.SetId(d.Id())
     return nil
@@ -332,4 +335,4 @@ func deleteGaiaMdps(d *schema.ResourceData, m interface{}) error {
         return nil
     }
 
-    
+

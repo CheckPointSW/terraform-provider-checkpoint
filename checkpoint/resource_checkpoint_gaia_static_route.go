@@ -15,6 +15,12 @@ func resourceGaiaStaticRoute() *schema.Resource {
         Read:   readGaiaStaticRoute,
         Update: updateGaiaStaticRoute,
         Delete: deleteGaiaStaticRoute,
+        Importer: gaiaResourceImporter("static-route", map[string]schema.ValueType{
+            "address": schema.TypeString,
+            "mask_length": schema.TypeInt,
+            "virtual_system_id": schema.TypeInt,
+            "member_id": schema.TypeString,
+        }, "address", "mask_length"),
         Schema: map[string]*schema.Schema{
             "debug": {
                 Type:        schema.TypeBool,
@@ -245,8 +251,8 @@ func readGaiaStaticRoute(d *schema.ResourceData, m interface{}) error {
     }
     if !showStaticRouteRes.Success {
         if data := showStaticRouteRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -260,51 +266,48 @@ func readGaiaStaticRoute(d *schema.ResourceData, m interface{}) error {
     log.Println("Read StaticRoute - Show JSON = ", safeCopyMap(staticRoute))
 
     if v, exists := staticRoute["address"]; exists {
-        d.Set("address", fmt.Sprintf("%v", v))
+        _ = d.Set("address", fmt.Sprintf("%v", v))
     }
     if v, exists := staticRoute["mask-length"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("mask_length", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("mask_length", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("mask_length", n)
         }
     }
     if v, exists := staticRoute["type"]; exists {
-        d.Set("type", fmt.Sprintf("%v", v))
+        _ = d.Set("type", fmt.Sprintf("%v", v))
     }
     if v, exists := staticRoute["next-hop"]; exists {
-        d.Set("next_hop", v.([]interface{}))
+        if list, ok := v.([]interface{}); ok {
+            _ = d.Set("next_hop", list)
+        }
     }
     if v, exists := staticRoute["ping"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("ping", b)
+            _ = d.Set("ping", b)
         } else if s, ok := v.(string); ok {
-            d.Set("ping", s == "true")
+            _ = d.Set("ping", s == "true")
         }
     }
     if v, exists := staticRoute["rank"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("rank", int(f))
+        if n, ok := toInt(v); ok {
+            _ = d.Set("rank", n)
         }
     }
     if v, exists := staticRoute["scope-local"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("scope_local", b)
+            _ = d.Set("scope_local", b)
         } else if s, ok := v.(string); ok {
-            d.Set("scope_local", s == "true")
+            _ = d.Set("scope_local", s == "true")
         }
     }
     if v, exists := staticRoute["comment"]; exists {
-        d.Set("comment", fmt.Sprintf("%v", v))
+        _ = d.Set("comment", fmt.Sprintf("%v", v))
     }
     if v, exists := staticRoute["member-id"]; exists {
-        d.Set("member_id", fmt.Sprintf("%v", v))
+        _ = d.Set("member_id", fmt.Sprintf("%v", v))
     }
     if v, exists := staticRoute["virtual-system-id"]; exists {
-        d.Set("virtual_system_id", fmt.Sprintf("%v", v))
+        _ = d.Set("virtual_system_id", fmt.Sprintf("%v", v))
     }
     d.SetId(d.Id())
     return nil

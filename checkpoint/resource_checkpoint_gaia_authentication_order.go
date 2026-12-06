@@ -15,6 +15,9 @@ func resourceGaiaAuthenticationOrder() *schema.Resource {
         Read:   readGaiaAuthenticationOrder,
         Update: updateGaiaAuthenticationOrder,
         Delete: deleteGaiaAuthenticationOrder,
+        Importer: gaiaResourceImporter("authentication-order", map[string]schema.ValueType{
+            "member_id": schema.TypeString,
+        }),
         Schema: map[string]*schema.Schema{
             "debug": {
                 Type:        schema.TypeBool,
@@ -214,8 +217,8 @@ func readGaiaAuthenticationOrder(d *schema.ResourceData, m interface{}) error {
     }
     if !showAuthenticationOrderRes.Success {
         if data := showAuthenticationOrderRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -228,17 +231,39 @@ func readGaiaAuthenticationOrder(d *schema.ResourceData, m interface{}) error {
 
     log.Println("Read AuthenticationOrder - Show JSON = ", safeCopyMap(authenticationOrder))
 
-    if v, exists := authenticationOrder["radius"]; exists {
-        d.Set("radius", v)
+    if block, ok := authenticationOrder["radius"].(map[string]interface{}); ok {
+        radius := make(map[string]interface{})
+        if b, ok := block["enabled"].(bool); ok {
+            radius["enabled"] = b
+        } else if s, ok := block["enabled"].(string); ok {
+            radius["enabled"] = s == "true"
+        }
+        if n, ok := toInt(block["priority"]); ok {
+            radius["priority"] = n
+        }
+        _ = d.Set("radius", []interface{}{radius})
     }
-    if v, exists := authenticationOrder["tacacs"]; exists {
-        d.Set("tacacs", v)
+    if block, ok := authenticationOrder["tacacs"].(map[string]interface{}); ok {
+        tacacs := make(map[string]interface{})
+        if b, ok := block["enabled"].(bool); ok {
+            tacacs["enabled"] = b
+        } else if s, ok := block["enabled"].(string); ok {
+            tacacs["enabled"] = s == "true"
+        }
+        if n, ok := toInt(block["priority"]); ok {
+            tacacs["priority"] = n
+        }
+        _ = d.Set("tacacs", []interface{}{tacacs})
     }
-    if v, exists := authenticationOrder["local"]; exists {
-        d.Set("local", v)
+    if block, ok := authenticationOrder["local"].(map[string]interface{}); ok {
+        local := make(map[string]interface{})
+        if n, ok := toInt(block["priority"]); ok {
+            local["priority"] = n
+        }
+        _ = d.Set("local", []interface{}{local})
     }
     if v, exists := authenticationOrder["member-id"]; exists {
-        d.Set("member_id", fmt.Sprintf("%v", v))
+        _ = d.Set("member_id", fmt.Sprintf("%v", v))
     }
     d.SetId(d.Id())
     return nil

@@ -15,6 +15,11 @@ func resourceGaiaGreInterface() *schema.Resource {
         Read:   readGaiaGreInterface,
         Update: updateGaiaGreInterface,
         Delete: deleteGaiaGreInterface,
+        Importer: gaiaResourceImporter("gre-interface", map[string]schema.ValueType{
+            "virtual_system_id": schema.TypeInt,
+            "name": schema.TypeString,
+            "member_id": schema.TypeString,
+        }, "name"),
         Schema: map[string]*schema.Schema{
             "debug": {
                 Type:        schema.TypeBool,
@@ -324,8 +329,8 @@ func readGaiaGreInterface(d *schema.ResourceData, m interface{}) error {
     }
     if !showGreInterfaceRes.Success {
         if data := showGreInterfaceRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -340,126 +345,96 @@ func readGaiaGreInterface(d *schema.ResourceData, m interface{}) error {
 
     if v, exists := greInterface["link-state"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("link_state", b)
+            _ = d.Set("link_state", b)
         } else if s, ok := v.(string); ok {
-            d.Set("link_state", s == "true")
+            _ = d.Set("link_state", s == "true")
         }
     }
     if v, exists := greInterface["speed"]; exists {
-        d.Set("speed", fmt.Sprintf("%v", v))
+        _ = d.Set("speed", fmt.Sprintf("%v", v))
     }
     if v, exists := greInterface["duplex"]; exists {
-        d.Set("duplex", fmt.Sprintf("%v", v))
+        _ = d.Set("duplex", fmt.Sprintf("%v", v))
     }
     if v, exists := greInterface["tx-bytes"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("tx_bytes", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("tx_bytes", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("tx_bytes", n)
         }
     }
     if v, exists := greInterface["tx-packets"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("tx_packets", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("tx_packets", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("tx_packets", n)
         }
     }
     if v, exists := greInterface["rx-bytes"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("rx_bytes", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("rx_bytes", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("rx_bytes", n)
         }
     }
     if v, exists := greInterface["rx-packets"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("rx_packets", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("rx_packets", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("rx_packets", n)
         }
     }
     if v, exists := greInterface["gre-id"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("gre_id", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("gre_id", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("gre_id", n)
         }
     }
     if v, exists := greInterface["local-ip-address"]; exists {
-        d.Set("local_ip_address", fmt.Sprintf("%v", v))
+        _ = d.Set("local_ip_address", fmt.Sprintf("%v", v))
     }
     if v, exists := greInterface["remote-ip-address"]; exists {
-        d.Set("remote_ip_address", fmt.Sprintf("%v", v))
+        _ = d.Set("remote_ip_address", fmt.Sprintf("%v", v))
     }
     if v, exists := greInterface["ttl"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("ttl", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("ttl", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("ttl", n)
         }
     }
     if v, exists := greInterface["ipv4-address"]; exists {
-        d.Set("ipv4_address", fmt.Sprintf("%v", v))
+        _ = d.Set("ipv4_address", fmt.Sprintf("%v", v))
     }
     if v, exists := greInterface["peer-address"]; exists {
-        d.Set("peer_address", fmt.Sprintf("%v", v))
+        _ = d.Set("peer_address", fmt.Sprintf("%v", v))
     }
     if v, exists := greInterface["enabled"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("enabled", b)
+            _ = d.Set("enabled", b)
         } else if s, ok := v.(string); ok {
-            d.Set("enabled", s == "true")
+            _ = d.Set("enabled", s == "true")
         }
     }
     if v, exists := greInterface["mtu"]; exists {
-        d.Set("mtu", fmt.Sprintf("%v", v))
+        _ = d.Set("mtu", fmt.Sprintf("%v", v))
     }
     if v, exists := greInterface["ipv4-mask-length"]; exists {
-        d.Set("ipv4_mask_length", fmt.Sprintf("%v", v))
+        _ = d.Set("ipv4_mask_length", fmt.Sprintf("%v", v))
     }
     if v, exists := greInterface["name"]; exists {
-        d.Set("name", fmt.Sprintf("%v", v))
+        _ = d.Set("name", fmt.Sprintf("%v", v))
     }
     if v, exists := greInterface["ipv6-autoconfig"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("ipv6_autoconfig", b)
+            _ = d.Set("ipv6_autoconfig", b)
         } else if s, ok := v.(string); ok {
-            d.Set("ipv6_autoconfig", s == "true")
+            _ = d.Set("ipv6_autoconfig", s == "true")
         }
     }
     if v, exists := greInterface["comments"]; exists {
-        d.Set("comments", fmt.Sprintf("%v", v))
+        _ = d.Set("comments", fmt.Sprintf("%v", v))
     }
     if v, exists := greInterface["ipv6-address"]; exists {
-        d.Set("ipv6_address", fmt.Sprintf("%v", v))
+        _ = d.Set("ipv6_address", fmt.Sprintf("%v", v))
     }
     if v, exists := greInterface["ipv6-mask-length"]; exists {
-        d.Set("ipv6_mask_length", fmt.Sprintf("%v", v))
+        _ = d.Set("ipv6_mask_length", fmt.Sprintf("%v", v))
     }
     if v, exists := greInterface["ipv6-local-link-address"]; exists {
-        d.Set("ipv6_local_link_address", fmt.Sprintf("%v", v))
+        _ = d.Set("ipv6_local_link_address", fmt.Sprintf("%v", v))
     }
     if v, exists := greInterface["virtual-system-id"]; exists {
-        d.Set("virtual_system_id", fmt.Sprintf("%v", v))
+        _ = d.Set("virtual_system_id", fmt.Sprintf("%v", v))
     }
     d.SetId(d.Id())
     return nil

@@ -15,6 +15,9 @@ func resourceGaiaNtp() *schema.Resource {
         Read:   readGaiaNtp,
         Update: updateGaiaNtp,
         Delete: deleteGaiaNtp,
+        Importer: gaiaResourceImporter("ntp", map[string]schema.ValueType{
+            "member_id": schema.TypeString,
+        }),
         Schema: map[string]*schema.Schema{
             "debug": {
                 Type:        schema.TypeBool,
@@ -167,8 +170,8 @@ func readGaiaNtp(d *schema.ResourceData, m interface{}) error {
     }
     if !showNtpRes.Success {
         if data := showNtpRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -183,19 +186,21 @@ func readGaiaNtp(d *schema.ResourceData, m interface{}) error {
 
     if v, exists := ntp["enabled"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("enabled", b)
+            _ = d.Set("enabled", b)
         } else if s, ok := v.(string); ok {
-            d.Set("enabled", s == "true")
+            _ = d.Set("enabled", s == "true")
         }
     }
     if v, exists := ntp["servers"]; exists {
-        d.Set("servers", v.([]interface{}))
+        if list, ok := v.([]interface{}); ok {
+            _ = d.Set("servers", list)
+        }
     }
     if v, exists := ntp["current"]; exists {
-        d.Set("current", fmt.Sprintf("%v", v))
+        _ = d.Set("current", fmt.Sprintf("%v", v))
     }
     if v, exists := ntp["preferred"]; exists {
-        d.Set("preferred", fmt.Sprintf("%v", v))
+        _ = d.Set("preferred", fmt.Sprintf("%v", v))
     }
     d.SetId(d.Id())
     return nil

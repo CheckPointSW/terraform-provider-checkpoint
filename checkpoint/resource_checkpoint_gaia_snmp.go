@@ -15,6 +15,9 @@ func resourceGaiaSnmp() *schema.Resource {
         Read:   readGaiaSnmp,
         Update: updateGaiaSnmp,
         Delete: deleteGaiaSnmp,
+        Importer: gaiaResourceImporter("snmp", map[string]schema.ValueType{
+            "member_id": schema.TypeString,
+        }),
         Schema: map[string]*schema.Schema{
             "debug": {
                 Type:        schema.TypeBool,
@@ -297,8 +300,8 @@ func readGaiaSnmp(d *schema.ResourceData, m interface{}) error {
     }
     if !showSnmpRes.Success {
         if data := showSnmpRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -313,40 +316,65 @@ func readGaiaSnmp(d *schema.ResourceData, m interface{}) error {
 
     if v, exists := snmp["enabled"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("enabled", b)
+            _ = d.Set("enabled", b)
         } else if s, ok := v.(string); ok {
-            d.Set("enabled", s == "true")
+            _ = d.Set("enabled", s == "true")
         }
     }
     if v, exists := snmp["version"]; exists {
-        d.Set("version", fmt.Sprintf("%v", v))
+        _ = d.Set("version", fmt.Sprintf("%v", v))
     }
     if v, exists := snmp["trap-usm"]; exists {
-        d.Set("trap_usm", fmt.Sprintf("%v", v))
+        _ = d.Set("trap_usm", fmt.Sprintf("%v", v))
     }
     if v, exists := snmp["contact"]; exists {
-        d.Set("contact", fmt.Sprintf("%v", v))
+        _ = d.Set("contact", fmt.Sprintf("%v", v))
     }
     if v, exists := snmp["location"]; exists {
-        d.Set("location", fmt.Sprintf("%v", v))
+        _ = d.Set("location", fmt.Sprintf("%v", v))
     }
     if v, exists := snmp["read-only-community"]; exists {
-        d.Set("read_only_community", fmt.Sprintf("%v", v))
+        _ = d.Set("read_only_community", fmt.Sprintf("%v", v))
     }
     if v, exists := snmp["read-write-community"]; exists {
-        d.Set("read_write_community", fmt.Sprintf("%v", v))
+        _ = d.Set("read_write_community", fmt.Sprintf("%v", v))
     }
     if v, exists := snmp["interfaces"]; exists {
-        d.Set("interfaces", fmt.Sprintf("%v", v))
+        _ = d.Set("interfaces", fmt.Sprintf("%v", v))
     }
-    if v, exists := snmp["pre-defined-traps-settings"]; exists {
-        d.Set("pre_defined_traps_settings", v)
+    if block, ok := snmp["pre-defined-traps-settings"].(map[string]interface{}); ok {
+        predefinedtrapssettings := make(map[string]interface{})
+        if n, ok := toInt(block["polling-frequency"]); ok {
+            predefinedtrapssettings["polling_frequency"] = n
+        }
+        _ = d.Set("pre_defined_traps_settings", []interface{}{predefinedtrapssettings})
     }
-    if v, exists := snmp["custom-traps-settings"]; exists {
-        d.Set("custom_traps_settings", v)
+    if block, ok := snmp["custom-traps-settings"].(map[string]interface{}); ok {
+        customtrapssettings := make(map[string]interface{})
+        if n, ok := toInt(block["clear-trap-amount"]); ok {
+            customtrapssettings["clear_trap_amount"] = n
+        }
+        if n, ok := toInt(block["clear-trap-interval"]); ok {
+            customtrapssettings["clear_trap_interval"] = n
+        }
+        _ = d.Set("custom_traps_settings", []interface{}{customtrapssettings})
     }
-    if v, exists := snmp["vsx-settings"]; exists {
-        d.Set("vsx_settings", v)
+    if block, ok := snmp["vsx-settings"].(map[string]interface{}); ok {
+        vsxsettings := make(map[string]interface{})
+        if b, ok := block["enabled"].(bool); ok {
+            vsxsettings["enabled"] = b
+        } else if s, ok := block["enabled"].(string); ok {
+            vsxsettings["enabled"] = s == "true"
+        }
+        if b, ok := block["sysname"].(bool); ok {
+            vsxsettings["sysname"] = b
+        } else if s, ok := block["sysname"].(string); ok {
+            vsxsettings["sysname"] = s == "true"
+        }
+        if value, exists := block["vs-access"]; exists && value != nil {
+            vsxsettings["vs_access"] = fmt.Sprintf("%v", value)
+        }
+        _ = d.Set("vsx_settings", []interface{}{vsxsettings})
     }
     d.SetId(d.Id())
     return nil

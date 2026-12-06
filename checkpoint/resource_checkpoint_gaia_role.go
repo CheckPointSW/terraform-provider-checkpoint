@@ -15,6 +15,10 @@ func resourceGaiaRole() *schema.Resource {
         Read:   readGaiaRole,
         Update: updateGaiaRole,
         Delete: deleteGaiaRole,
+        Importer: gaiaResourceImporter("role", map[string]schema.ValueType{
+            "name": schema.TypeString,
+            "member_id": schema.TypeString,
+        }, "name"),
         Schema: map[string]*schema.Schema{
             "debug": {
                 Type:        schema.TypeBool,
@@ -177,8 +181,8 @@ func readGaiaRole(d *schema.ResourceData, m interface{}) error {
     }
     if !showRoleRes.Success {
         if data := showRoleRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -192,16 +196,22 @@ func readGaiaRole(d *schema.ResourceData, m interface{}) error {
     log.Println("Read Role - Show JSON = ", safeCopyMap(role))
 
     if v, exists := role["name"]; exists {
-        d.Set("name", fmt.Sprintf("%v", v))
+        _ = d.Set("name", fmt.Sprintf("%v", v))
     }
     if v, exists := role["features"]; exists {
-        d.Set("features", v.([]interface{}))
+        if list, ok := v.([]interface{}); ok {
+            _ = d.Set("features", list)
+        }
     }
     if v, exists := role["extended-commands"]; exists {
-        d.Set("extended_commands", v.([]interface{}))
+        if list, ok := v.([]interface{}); ok {
+            _ = d.Set("extended_commands", list)
+        }
     }
     if v, exists := role["users"]; exists {
-        d.Set("users", v.([]interface{}))
+        if list, ok := v.([]interface{}); ok {
+            _ = d.Set("users", list)
+        }
     }
     d.SetId(d.Id())
     return nil

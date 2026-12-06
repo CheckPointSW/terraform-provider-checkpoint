@@ -15,6 +15,10 @@ func resourceGaiaRemoteSyslog() *schema.Resource {
         Read:   readGaiaRemoteSyslog,
         Update: updateGaiaRemoteSyslog,
         Delete: deleteGaiaRemoteSyslog,
+        Importer: gaiaResourceImporter("remote-syslog", map[string]schema.ValueType{
+            "server_ip": schema.TypeString,
+            "member_id": schema.TypeString,
+        }, "server_ip"),
         Schema: map[string]*schema.Schema{
             "debug": {
                 Type:        schema.TypeBool,
@@ -217,8 +221,8 @@ func readGaiaRemoteSyslog(d *schema.ResourceData, m interface{}) error {
     }
     if !showRemoteSyslogRes.Success {
         if data := showRemoteSyslogRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -232,32 +236,27 @@ func readGaiaRemoteSyslog(d *schema.ResourceData, m interface{}) error {
     log.Println("Read RemoteSyslog - Show JSON = ", safeCopyMap(remoteSyslog))
 
     if v, exists := remoteSyslog["server-ip"]; exists {
-        d.Set("server_ip", fmt.Sprintf("%v", v))
+        _ = d.Set("server_ip", fmt.Sprintf("%v", v))
     }
     if v, exists := remoteSyslog["level"]; exists {
-        d.Set("level", fmt.Sprintf("%v", v))
+        _ = d.Set("level", fmt.Sprintf("%v", v))
     }
     if v, exists := remoteSyslog["port"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("port", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("port", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("port", n)
         }
     }
     if v, exists := remoteSyslog["protocol"]; exists {
-        d.Set("protocol", fmt.Sprintf("%v", v))
+        _ = d.Set("protocol", fmt.Sprintf("%v", v))
     }
     if v, exists := remoteSyslog["tls-encryption"]; exists {
-        d.Set("tls_encryption", v)
+        _ = d.Set("tls_encryption", v)
     }
     if v, exists := remoteSyslog["queuing-mechanism"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("queuing_mechanism", b)
+            _ = d.Set("queuing_mechanism", b)
         } else if s, ok := v.(string); ok {
-            d.Set("queuing_mechanism", s == "true")
+            _ = d.Set("queuing_mechanism", s == "true")
         }
     }
     d.SetId(d.Id())

@@ -15,6 +15,10 @@ func resourceGaiaScheduledJob() *schema.Resource {
         Read:   readGaiaScheduledJob,
         Update: updateGaiaScheduledJob,
         Delete: deleteGaiaScheduledJob,
+        Importer: gaiaResourceImporter("scheduled-job", map[string]schema.ValueType{
+            "name": schema.TypeString,
+            "member_id": schema.TypeString,
+        }, "name"),
         Schema: map[string]*schema.Schema{
             "debug": {
                 Type:        schema.TypeBool,
@@ -278,8 +282,8 @@ func readGaiaScheduledJob(d *schema.ResourceData, m interface{}) error {
     }
     if !showScheduledJobRes.Success {
         if data := showScheduledJobRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -293,18 +297,54 @@ func readGaiaScheduledJob(d *schema.ResourceData, m interface{}) error {
     log.Println("Read ScheduledJob - Show JSON = ", safeCopyMap(scheduledJob))
 
     if v, exists := scheduledJob["name"]; exists {
-        d.Set("name", fmt.Sprintf("%v", v))
+        _ = d.Set("name", fmt.Sprintf("%v", v))
     }
     if v, exists := scheduledJob["command"]; exists {
         cmd := fmt.Sprintf("%v", v)
         cmd = strings.ReplaceAll(cmd, "\\ ", " ")
-        d.Set("command", cmd)
+        _ = d.Set("command", cmd)
     }
-    if v, exists := scheduledJob["recurrence"]; exists {
-        d.Set("recurrence", v)
+    if block, ok := scheduledJob["recurrence"].(map[string]interface{}); ok {
+        recurrence := make(map[string]interface{})
+        if list, ok := block["days"].([]interface{}); ok {
+            recurrence["days"] = list
+        }
+        if hourlyResponse, ok := block["hourly"].(map[string]interface{}); ok {
+            hourly := make(map[string]interface{})
+            if list, ok := hourlyResponse["hours-of-day"].([]interface{}); ok {
+                hourly["hours_of_day"] = list
+            }
+            if n, ok := toInt(hourlyResponse["minute"]); ok {
+                hourly["minute"] = n
+            }
+            recurrence["hourly"] = []interface{}{hourly}
+        }
+        if n, ok := toInt(block["interval"]); ok {
+            recurrence["interval"] = n
+        }
+        if list, ok := block["months"].([]interface{}); ok {
+            recurrence["months"] = list
+        }
+        if timeofdayResponse, ok := block["time-of-day"].(map[string]interface{}); ok {
+            timeofday := make(map[string]interface{})
+            if n, ok := toInt(timeofdayResponse["hour"]); ok {
+                timeofday["hour"] = n
+            }
+            if n, ok := toInt(timeofdayResponse["minute"]); ok {
+                timeofday["minute"] = n
+            }
+            recurrence["time_of_day"] = []interface{}{timeofday}
+        }
+        if value, exists := block["type"]; exists && value != nil {
+            recurrence["type"] = fmt.Sprintf("%v", value)
+        }
+        if list, ok := block["weekdays"].([]interface{}); ok {
+            recurrence["weekdays"] = list
+        }
+        _ = d.Set("recurrence", []interface{}{recurrence})
     }
     if v, exists := scheduledJob["member-id"]; exists {
-        d.Set("member_id", fmt.Sprintf("%v", v))
+        _ = d.Set("member_id", fmt.Sprintf("%v", v))
     }
     d.SetId(d.Id())
     return nil

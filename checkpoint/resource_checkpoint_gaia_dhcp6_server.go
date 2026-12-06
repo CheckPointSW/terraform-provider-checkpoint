@@ -15,6 +15,9 @@ func resourceGaiaDhcp6Server() *schema.Resource {
         Read:   readGaiaDhcp6Server,
         Update: updateGaiaDhcp6Server,
         Delete: deleteGaiaDhcp6Server,
+        Importer: gaiaResourceImporter("dhcp6-server", map[string]schema.ValueType{
+            "member_id": schema.TypeString,
+        }),
         Schema: map[string]*schema.Schema{
             "debug": {
                 Type:        schema.TypeBool,

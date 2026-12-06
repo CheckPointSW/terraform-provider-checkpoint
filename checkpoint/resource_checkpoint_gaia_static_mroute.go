@@ -15,6 +15,12 @@ func resourceGaiaStaticMroute() *schema.Resource {
         Read:   readGaiaStaticMroute,
         Update: updateGaiaStaticMroute,
         Delete: deleteGaiaStaticMroute,
+        Importer: gaiaResourceImporter("static-mroute", map[string]schema.ValueType{
+            "address": schema.TypeString,
+            "mask_length": schema.TypeInt,
+            "virtual_system_id": schema.TypeInt,
+            "member_id": schema.TypeString,
+        }, "address", "mask_length"),
         Schema: map[string]*schema.Schema{
             "debug": {
                 Type:        schema.TypeBool,
@@ -207,8 +213,8 @@ func readGaiaStaticMroute(d *schema.ResourceData, m interface{}) error {
     }
     if !showStaticMrouteRes.Success {
         if data := showStaticMrouteRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -222,30 +228,29 @@ func readGaiaStaticMroute(d *schema.ResourceData, m interface{}) error {
     log.Println("Read StaticMroute - Show JSON = ", safeCopyMap(staticMroute))
 
     if v, exists := staticMroute["address"]; exists {
-        d.Set("address", fmt.Sprintf("%v", v))
+        _ = d.Set("address", fmt.Sprintf("%v", v))
     }
     if v, exists := staticMroute["mask-length"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("mask_length", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("mask_length", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("mask_length", n)
         }
     }
     if v, exists := staticMroute["next-hop"]; exists {
-        d.Set("next_hop", v.([]interface{}))
+        if list, ok := v.([]interface{}); ok {
+            _ = d.Set("next_hop", list)
+        }
     }
     if v, exists := staticMroute["ping"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("ping", b)
+            _ = d.Set("ping", b)
         } else if s, ok := v.(string); ok {
-            d.Set("ping", s == "true")
+            _ = d.Set("ping", s == "true")
         }
     }
     if v, exists := staticMroute["virtual-system-id"]; exists {
-        d.Set("virtual_system_id", fmt.Sprintf("%v", v))
+        if n, ok := toInt(v); ok {
+            _ = d.Set("virtual_system_id", n)
+        }
     }
     d.SetId(d.Id())
     return nil

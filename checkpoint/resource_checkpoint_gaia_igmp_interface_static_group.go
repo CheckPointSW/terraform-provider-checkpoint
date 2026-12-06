@@ -15,6 +15,11 @@ func resourceGaiaIgmpInterfaceStaticGroup() *schema.Resource {
         Read:   readGaiaIgmpInterfaceStaticGroup,
         Update: updateGaiaIgmpInterfaceStaticGroup,
         Delete: deleteGaiaIgmpInterfaceStaticGroup,
+        Importer: gaiaResourceImporter("igmp-interface-static-group", map[string]schema.ValueType{
+            "interface": schema.TypeString,
+            "static_group": schema.TypeString,
+            "member_id": schema.TypeString,
+        }, "interface", "static_group"),
         Schema: map[string]*schema.Schema{
             "debug": {
                 Type:        schema.TypeBool,
@@ -241,8 +246,8 @@ func readGaiaIgmpInterfaceStaticGroup(d *schema.ResourceData, m interface{}) err
     }
     if !showIgmpInterfaceStaticGroupRes.Success {
         if data := showIgmpInterfaceStaticGroupRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -256,19 +261,21 @@ func readGaiaIgmpInterfaceStaticGroup(d *schema.ResourceData, m interface{}) err
     log.Println("Read IgmpInterfaceStaticGroup - Show JSON = ", safeCopyMap(igmpInterfaceStaticGroup))
 
     if v, exists := igmpInterfaceStaticGroup["interface"]; exists {
-        d.Set("interface", fmt.Sprintf("%v", v))
+        _ = d.Set("interface", fmt.Sprintf("%v", v))
     }
     if v, exists := igmpInterfaceStaticGroup["static-group"]; exists {
-        d.Set("static_group", fmt.Sprintf("%v", v))
+        _ = d.Set("static_group", fmt.Sprintf("%v", v))
     }
     if v, exists := igmpInterfaceStaticGroup["group-count"]; exists {
-        d.Set("group_count", fmt.Sprintf("%v", v))
+        _ = d.Set("group_count", fmt.Sprintf("%v", v))
     }
     if v, exists := igmpInterfaceStaticGroup["group-increment"]; exists {
-        d.Set("group_increment", fmt.Sprintf("%v", v))
+        _ = d.Set("group_increment", fmt.Sprintf("%v", v))
     }
     if v, exists := igmpInterfaceStaticGroup["sources"]; exists {
-        d.Set("sources", v.([]interface{}))
+        if list, ok := v.([]interface{}); ok {
+            _ = d.Set("sources", list)
+        }
     }
     d.SetId(d.Id())
     return nil

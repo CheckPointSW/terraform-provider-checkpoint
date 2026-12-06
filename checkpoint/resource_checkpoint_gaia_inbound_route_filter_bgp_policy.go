@@ -15,6 +15,10 @@ func resourceGaiaInboundRouteFilterBgpPolicy() *schema.Resource {
         Read:   readGaiaInboundRouteFilterBgpPolicy,
         Update: updateGaiaInboundRouteFilterBgpPolicy,
         Delete: deleteGaiaInboundRouteFilterBgpPolicy,
+        Importer: gaiaResourceImporter("inbound-route-filter-bgp-policy", map[string]schema.ValueType{
+            "policy_id": schema.TypeInt,
+            "member_id": schema.TypeString,
+        }, "policy_id"),
         Schema: map[string]*schema.Schema{
             "debug": {
                 Type:        schema.TypeBool,
@@ -421,8 +425,8 @@ func readGaiaInboundRouteFilterBgpPolicy(d *schema.ResourceData, m interface{}) 
     }
     if !showInboundRouteFilterBgpPolicyRes.Success {
         if data := showInboundRouteFilterBgpPolicyRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -436,20 +440,34 @@ func readGaiaInboundRouteFilterBgpPolicy(d *schema.ResourceData, m interface{}) 
     log.Println("Read InboundRouteFilterBgpPolicy - Show JSON = ", safeCopyMap(inboundRouteFilterBgpPolicy))
 
     if v, exists := inboundRouteFilterBgpPolicy["bgp"]; exists {
-        if items, ok := v.([]interface{}); ok && len(items) > 0 {
-            item, _ := items[0].(map[string]interface{})
-            if val, ok := item["policy-id"]; ok { if f, ok := val.(float64); ok { d.Set("policy_id", int(f)) } }
-            if val, ok := item["restrict-all-ipv4"]; ok { if b, ok := val.(bool); ok { d.Set("restrict_all_ipv4", b) } }
-            if val, ok := item["restrict-all-ipv6"]; ok { if b, ok := val.(bool); ok { d.Set("restrict_all_ipv6", b) } }
-            if val, ok := item["default-localpref"]; ok { d.Set("default_localpref", fmt.Sprintf("%v", val)) }
-            if val, ok := item["default-weight"]; ok { d.Set("default_weight", fmt.Sprintf("%v", val)) }
-            if val, ok := item["based-on-as"]; ok { d.Set("based_on_as", fmt.Sprintf("%v", val)) }
+        if items, ok := v.([]interface{}); ok {
+            var item map[string]interface{}
+            for _, raw := range items {
+                if policy, ok := raw.(map[string]interface{}); ok {
+                    if id, ok := toInt(policy["policy-id"]); ok && id == d.Get("policy_id").(int) {
+                        item = policy
+                        break
+                    }
+                }
+            }
+            if item == nil {
+                d.SetId("")
+                return nil
+            }
+            if n, ok := toInt(item["policy-id"]); ok {
+                _ = d.Set("policy_id", n)
+            }
+            if val, ok := item["restrict-all-ipv4"]; ok { if b, ok := val.(bool); ok { _ = d.Set("restrict_all_ipv4", b) } }
+            if val, ok := item["restrict-all-ipv6"]; ok { if b, ok := val.(bool); ok { _ = d.Set("restrict_all_ipv6", b) } }
+            if val, ok := item["default-localpref"]; ok { _ = d.Set("default_localpref", fmt.Sprintf("%v", val)) }
+            if val, ok := item["default-weight"]; ok { _ = d.Set("default_weight", fmt.Sprintf("%v", val)) }
+            if val, ok := item["based-on-as"]; ok { _ = d.Set("based_on_as", fmt.Sprintf("%v", val)) }
             if val, ok := item["based-on-aspath"]; ok {
                 if bm, ok := val.(map[string]interface{}); ok {
                     baEntry := map[string]interface{}{}
                     if sv, ok := bm["aspath-regex"]; ok { baEntry["aspath_regex"] = fmt.Sprintf("%v", sv) }
                     if sv, ok := bm["origin"]; ok { baEntry["origin"] = fmt.Sprintf("%v", sv) }
-                    if len(baEntry) > 0 { d.Set("based_on_aspath", []interface{}{baEntry}) }
+                    if len(baEntry) > 0 { _ = d.Set("based_on_aspath", []interface{}{baEntry}) }
                 }
             }
             if val, ok := item["community-match"]; ok {
@@ -458,12 +476,12 @@ func readGaiaInboundRouteFilterBgpPolicy(d *schema.ResourceData, m interface{}) 
                     for _, c := range cmList {
                         if cm, ok := c.(map[string]interface{}); ok {
                             entry := map[string]interface{}{}
-                            if sv, ok := cm["id"]; ok { if f, ok := sv.(float64); ok { entry["resource_id"] = int(f) } else { var n int; if _, err := fmt.Sscanf(fmt.Sprintf("%v", sv), "%d", &n); err == nil { entry["resource_id"] = n } } }
-                            if sv, ok := cm["as"]; ok { if f, ok := sv.(float64); ok { entry["as"] = int(f) } else { var n int; if _, err := fmt.Sscanf(fmt.Sprintf("%v", sv), "%d", &n); err == nil { entry["as"] = n } } }
+                            if sv, ok := cm["id"]; ok { if n, ok := toInt(sv); ok { entry["resource_id"] = n } }
+                            if sv, ok := cm["as"]; ok { if n, ok := toInt(sv); ok { entry["as"] = n } }
                             cms = append(cms, entry)
                         }
                     }
-                    d.Set("community_match", cms)
+                    _ = d.Set("community_match", cms)
                 }
             }
             if val, ok := item["extcommunity-match"]; ok {
@@ -478,7 +496,7 @@ func readGaiaInboundRouteFilterBgpPolicy(d *schema.ResourceData, m interface{}) 
                             ecs = append(ecs, entry)
                         }
                     }
-                    d.Set("extcommunity_match", ecs)
+                    _ = d.Set("extcommunity_match", ecs)
                 }
             }
             if val, ok := item["route"]; ok {
@@ -495,21 +513,21 @@ func readGaiaInboundRouteFilterBgpPolicy(d *schema.ResourceData, m interface{}) 
                             if sv, ok := rm["range"]; ok {
                                 if rangeMap, ok := sv.(map[string]interface{}); ok {
                                     re := map[string]interface{}{}
-                                    if fv, ok := rangeMap["from"]; ok { var n int; if _, err := fmt.Sscanf(fmt.Sprintf("%v", fv), "%d", &n); err == nil { re["from"] = n } }
-                                    if tv, ok := rangeMap["to"]; ok { var n int; if _, err := fmt.Sscanf(fmt.Sprintf("%v", tv), "%d", &n); err == nil { re["to"] = n } }
+                                    if fv, ok := rangeMap["from"]; ok { if n, ok := toInt(fv); ok { re["from"] = n } }
+                                    if tv, ok := rangeMap["to"]; ok { if n, ok := toInt(tv); ok { re["to"] = n } }
                                     if len(re) > 0 { entry["range"] = []interface{}{re} }
                                 }
                             }
                             routes = append(routes, entry)
                         }
                     }
-                    d.Set("route", routes)
+                    _ = d.Set("route", routes)
                 }
             }
         }
     }
     if v, exists := inboundRouteFilterBgpPolicy["member-id"]; exists {
-        d.Set("member_id", fmt.Sprintf("%v", v))
+        _ = d.Set("member_id", fmt.Sprintf("%v", v))
     }
     d.SetId(d.Id())
     return nil

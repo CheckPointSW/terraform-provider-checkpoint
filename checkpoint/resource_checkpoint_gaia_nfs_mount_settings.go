@@ -15,6 +15,9 @@ func resourceGaiaNfsMountSettings() *schema.Resource {
         Read:   readGaiaNfsMountSettings,
         Update: updateGaiaNfsMountSettings,
         Delete: deleteGaiaNfsMountSettings,
+        Importer: gaiaResourceImporter("nfs-mount-settings", map[string]schema.ValueType{
+            "member_id": schema.TypeString,
+        }),
         Schema: map[string]*schema.Schema{
             "debug": {
                 Type:        schema.TypeBool,
@@ -129,8 +132,8 @@ func readGaiaNfsMountSettings(d *schema.ResourceData, m interface{}) error {
     }
     if !showNfsMountSettingsRes.Success {
         if data := showNfsMountSettingsRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -145,13 +148,13 @@ func readGaiaNfsMountSettings(d *schema.ResourceData, m interface{}) error {
 
     if v, exists := nfsMountSettings["NFS-Version-4-Settings"]; exists {
         if settingsMap, ok := v.(map[string]interface{}); ok {
-            if timeout, timeoutExists := settingsMap["timeout"]; timeoutExists {
-                d.Set("timeout", timeout)
+            if timeout, ok := toInt(settingsMap["timeout"]); ok {
+                _ = d.Set("timeout", timeout)
             }
         }
     }
     if v, exists := nfsMountSettings["member-id"]; exists {
-        d.Set("member_id", fmt.Sprintf("%v", v))
+        _ = d.Set("member_id", fmt.Sprintf("%v", v))
     }
     d.SetId(d.Id())
     return nil
@@ -212,4 +215,4 @@ func deleteGaiaNfsMountSettings(d *schema.ResourceData, m interface{}) error {
         return nil
     }
 
-    
+

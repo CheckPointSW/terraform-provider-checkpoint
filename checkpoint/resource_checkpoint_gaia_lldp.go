@@ -15,6 +15,9 @@ func resourceGaiaLldp() *schema.Resource {
         Read:   readGaiaLldp,
         Update: updateGaiaLldp,
         Delete: deleteGaiaLldp,
+        Importer: gaiaResourceImporter("lldp", map[string]schema.ValueType{
+            "member_id": schema.TypeString,
+        }),
         Schema: map[string]*schema.Schema{
             "debug": {
                 Type:        schema.TypeBool,
@@ -280,8 +283,8 @@ func readGaiaLldp(d *schema.ResourceData, m interface{}) error {
     }
     if !showLldpRes.Success {
         if data := showLldpRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -296,9 +299,9 @@ func readGaiaLldp(d *schema.ResourceData, m interface{}) error {
 
     if v, exists := lldp["enabled"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("enabled", b)
+            _ = d.Set("enabled", b)
         } else if s, ok := v.(string); ok {
-            d.Set("enabled", s == "true")
+            _ = d.Set("enabled", s == "true")
         }
     }
     if v, exists := lldp["interfaces"]; exists {
@@ -312,17 +315,57 @@ func readGaiaLldp(d *schema.ResourceData, m interface{}) error {
                     })
                 }
             }
-            d.Set("interfaces", out)
+            _ = d.Set("interfaces", out)
         }
     }
-    if v, exists := lldp["timers"]; exists {
-        d.Set("timers", v)
+    if block, ok := lldp["timers"].(map[string]interface{}); ok {
+        timers := make(map[string]interface{})
+        if n, ok := toInt(block["hold-time-multiplier"]); ok {
+            timers["hold_time_multiplier"] = n
+        }
+        if n, ok := toInt(block["transmit-interval"]); ok {
+            timers["transmit_interval"] = n
+        }
+        _ = d.Set("timers", []interface{}{timers})
     }
-    if v, exists := lldp["tlv"]; exists {
-        d.Set("tlv", v)
+    if block, ok := lldp["tlv"].(map[string]interface{}); ok {
+        tlv := make(map[string]interface{})
+        if managementaddressResponse, ok := block["management-address"].(map[string]interface{}); ok {
+            managementaddress := make(map[string]interface{})
+            if b, ok := managementaddressResponse["enabled"].(bool); ok {
+                managementaddress["enabled"] = b
+            } else if s, ok := managementaddressResponse["enabled"].(string); ok {
+                managementaddress["enabled"] = s == "true"
+            }
+            if value, exists := managementaddressResponse["ip-from"]; exists && value != nil {
+                managementaddress["ip_from"] = fmt.Sprintf("%v", value)
+            }
+            tlv["management_address"] = []interface{}{managementaddress}
+        }
+        if b, ok := block["port-description"].(bool); ok {
+            tlv["port_description"] = b
+        } else if s, ok := block["port-description"].(string); ok {
+            tlv["port_description"] = s == "true"
+        }
+        if b, ok := block["system-capabilities"].(bool); ok {
+            tlv["system_capabilities"] = b
+        } else if s, ok := block["system-capabilities"].(string); ok {
+            tlv["system_capabilities"] = s == "true"
+        }
+        if b, ok := block["system-description"].(bool); ok {
+            tlv["system_description"] = b
+        } else if s, ok := block["system-description"].(string); ok {
+            tlv["system_description"] = s == "true"
+        }
+        if b, ok := block["system-name"].(bool); ok {
+            tlv["system_name"] = b
+        } else if s, ok := block["system-name"].(string); ok {
+            tlv["system_name"] = s == "true"
+        }
+        _ = d.Set("tlv", []interface{}{tlv})
     }
     if v, exists := lldp["member-id"]; exists {
-        d.Set("member_id", fmt.Sprintf("%v", v))
+        _ = d.Set("member_id", fmt.Sprintf("%v", v))
     }
     d.SetId(d.Id())
     return nil

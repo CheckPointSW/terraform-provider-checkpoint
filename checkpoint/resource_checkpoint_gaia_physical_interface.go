@@ -15,6 +15,11 @@ func resourceGaiaPhysicalInterface() *schema.Resource {
         Read:   readGaiaPhysicalInterface,
         Update: updateGaiaPhysicalInterface,
         Delete: deleteGaiaPhysicalInterface,
+        Importer: gaiaResourceImporter("physical-interface", map[string]schema.ValueType{
+            "name": schema.TypeString,
+            "virtual_system_id": schema.TypeInt,
+            "member_id": schema.TypeString,
+        }, "name"),
         Schema: map[string]*schema.Schema{
             "debug": {
                 Type:        schema.TypeBool,
@@ -560,8 +565,8 @@ func readGaiaPhysicalInterface(d *schema.ResourceData, m interface{}) error {
     }
     if !showPhysicalInterfaceRes.Success {
         if data := showPhysicalInterfaceRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -574,183 +579,222 @@ func readGaiaPhysicalInterface(d *schema.ResourceData, m interface{}) error {
 
     log.Println("Read PhysicalInterface - Show JSON = ", safeCopyMap(physicalInterface))
 
-    if v, exists := physicalInterface["sd-wan"]; exists {
-        d.Set("sd_wan", v)
+    if block, ok := physicalInterface["sd-wan"].(map[string]interface{}); ok {
+        sdwan := make(map[string]interface{})
+        if bandwidthResponse, ok := block["bandwidth"].(map[string]interface{}); ok {
+            bandwidth := make(map[string]interface{})
+            if value, exists := bandwidthResponse["download-speed"]; exists && value != nil {
+                bandwidth["download_speed"] = fmt.Sprintf("%v", value)
+            }
+            if value, exists := bandwidthResponse["upload-speed"]; exists && value != nil {
+                bandwidth["upload_speed"] = fmt.Sprintf("%v", value)
+            }
+            sdwan["bandwidth"] = []interface{}{bandwidth}
+        }
+        if value, exists := block["circuit-id"]; exists && value != nil {
+            sdwan["circuit_id"] = fmt.Sprintf("%v", value)
+        }
+        if b, ok := block["enabled"].(bool); ok {
+            sdwan["enabled"] = b
+        } else if s, ok := block["enabled"].(string); ok {
+            sdwan["enabled"] = s == "true"
+        }
+        if natResponse, ok := block["nat"].(map[string]interface{}); ok {
+            nat := make(map[string]interface{})
+            if b, ok := natResponse["enabled"].(bool); ok {
+                nat["enabled"] = b
+            } else if s, ok := natResponse["enabled"].(string); ok {
+                nat["enabled"] = s == "true"
+            }
+            if value, exists := natResponse["ip"]; exists && value != nil {
+                nat["ip"] = fmt.Sprintf("%v", value)
+            }
+            if value, exists := natResponse["ipv6"]; exists && value != nil {
+                nat["ipv6"] = fmt.Sprintf("%v", value)
+            }
+            sdwan["nat"] = []interface{}{nat}
+        }
+        if value, exists := block["next-hop"]; exists && value != nil {
+            sdwan["next_hop"] = fmt.Sprintf("%v", value)
+        }
+        if value, exists := block["next-hop-ipv6"]; exists && value != nil {
+            sdwan["next_hop_ipv6"] = fmt.Sprintf("%v", value)
+        }
+        if value, exists := block["tag"]; exists && value != nil {
+            sdwan["tag"] = fmt.Sprintf("%v", value)
+        }
+        _ = d.Set("sd_wan", []interface{}{sdwan})
     }
     if v, exists := physicalInterface["name"]; exists {
-        d.Set("name", fmt.Sprintf("%v", v))
+        _ = d.Set("name", fmt.Sprintf("%v", v))
     }
     if v, exists := physicalInterface["ip-conflicts"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("ip_conflicts", b)
+            _ = d.Set("ip_conflicts", b)
         } else if s, ok := v.(string); ok {
-            d.Set("ip_conflicts", s == "true")
+            _ = d.Set("ip_conflicts", s == "true")
         }
     }
-    if v, exists := physicalInterface["dhcp6"]; exists {
-        d.Set("dhcp6", v)
+    if block, ok := physicalInterface["dhcp6"].(map[string]interface{}); ok {
+        dhcp6 := make(map[string]interface{})
+        if b, ok := block["enabled"].(bool); ok {
+            dhcp6["enabled"] = b
+        } else if s, ok := block["enabled"].(string); ok {
+            dhcp6["enabled"] = s == "true"
+        }
+        if value, exists := block["leasetime"]; exists && value != nil {
+            dhcp6["leasetime"] = fmt.Sprintf("%v", value)
+        }
+        if value, exists := block["reacquire-timeout"]; exists && value != nil {
+            dhcp6["reacquire_timeout"] = fmt.Sprintf("%v", value)
+        }
+        if value, exists := block["retry"]; exists && value != nil {
+            dhcp6["retry"] = fmt.Sprintf("%v", value)
+        }
+        if value, exists := block["server-timeout"]; exists && value != nil {
+            dhcp6["server_timeout"] = fmt.Sprintf("%v", value)
+        }
+        if value, exists := block["using"]; exists && value != nil {
+            dhcp6["using"] = fmt.Sprintf("%v", value)
+        }
+        _ = d.Set("dhcp6", []interface{}{dhcp6})
     }
-    if v, exists := physicalInterface["dhcp"]; exists {
-        d.Set("dhcp", v)
+    if block, ok := physicalInterface["dhcp"].(map[string]interface{}); ok {
+        dhcp := make(map[string]interface{})
+        if b, ok := block["enabled"].(bool); ok {
+            dhcp["enabled"] = b
+        } else if s, ok := block["enabled"].(string); ok {
+            dhcp["enabled"] = s == "true"
+        }
+        if value, exists := block["leasetime"]; exists && value != nil {
+            dhcp["leasetime"] = fmt.Sprintf("%v", value)
+        }
+        if value, exists := block["reacquire-timeout"]; exists && value != nil {
+            dhcp["reacquire_timeout"] = fmt.Sprintf("%v", value)
+        }
+        if value, exists := block["retry"]; exists && value != nil {
+            dhcp["retry"] = fmt.Sprintf("%v", value)
+        }
+        if value, exists := block["server-timeout"]; exists && value != nil {
+            dhcp["server_timeout"] = fmt.Sprintf("%v", value)
+        }
+        _ = d.Set("dhcp", []interface{}{dhcp})
     }
     if v, exists := physicalInterface["link-state"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("link_state", b)
+            _ = d.Set("link_state", b)
         } else if s, ok := v.(string); ok {
-            d.Set("link_state", s == "true")
+            _ = d.Set("link_state", s == "true")
         }
     }
     if v, exists := physicalInterface["speed"]; exists {
-        d.Set("speed", fmt.Sprintf("%v", v))
+        _ = d.Set("speed", fmt.Sprintf("%v", v))
     }
     if v, exists := physicalInterface["duplex"]; exists {
-        d.Set("duplex", fmt.Sprintf("%v", v))
+        _ = d.Set("duplex", fmt.Sprintf("%v", v))
     }
     if v, exists := physicalInterface["tx-bytes"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("tx_bytes", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("tx_bytes", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("tx_bytes", n)
         }
     }
     if v, exists := physicalInterface["tx-packets"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("tx_packets", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("tx_packets", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("tx_packets", n)
         }
     }
     if v, exists := physicalInterface["rx-bytes"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("rx_bytes", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("rx_bytes", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("rx_bytes", n)
         }
     }
     if v, exists := physicalInterface["rx-packets"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("rx_packets", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("rx_packets", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("rx_packets", n)
         }
     }
     if v, exists := physicalInterface["mtu"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("mtu", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("mtu", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("mtu", n)
         }
     }
     if v, exists := physicalInterface["ipv4-address"]; exists {
-        d.Set("ipv4_address", fmt.Sprintf("%v", v))
+        _ = d.Set("ipv4_address", fmt.Sprintf("%v", v))
     }
     if v, exists := physicalInterface["ipv4-mask-length"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("ipv4_mask_length", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("ipv4_mask_length", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("ipv4_mask_length", n)
         }
     }
     if v, exists := physicalInterface["enabled"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("enabled", b)
+            _ = d.Set("enabled", b)
         } else if s, ok := v.(string); ok {
-            d.Set("enabled", s == "true")
+            _ = d.Set("enabled", s == "true")
         }
     }
     if v, exists := physicalInterface["ipv6-autoconfig"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("ipv6_autoconfig", b)
+            _ = d.Set("ipv6_autoconfig", b)
         } else if s, ok := v.(string); ok {
-            d.Set("ipv6_autoconfig", s == "true")
+            _ = d.Set("ipv6_autoconfig", s == "true")
         }
     }
     if v, exists := physicalInterface["comments"]; exists {
-        d.Set("comments", fmt.Sprintf("%v", v))
+        _ = d.Set("comments", fmt.Sprintf("%v", v))
     }
     if v, exists := physicalInterface["ipv6-address"]; exists {
         _val := fmt.Sprintf("%v", v)
         if strings.HasPrefix(_val, "Not") {
             _val = ""
         }
-        d.Set("ipv6_address", _val)
+        _ = d.Set("ipv6_address", _val)
     }
     if v, exists := physicalInterface["ipv6-mask-length"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("ipv6_mask_length", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("ipv6_mask_length", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("ipv6_mask_length", n)
         }
     }
     if v, exists := physicalInterface["ipv6-local-link-address"]; exists {
-        d.Set("ipv6_local_link_address", fmt.Sprintf("%v", v))
+        _ = d.Set("ipv6_local_link_address", fmt.Sprintf("%v", v))
     }
     if v, exists := physicalInterface["status"]; exists {
-        d.Set("status", v)
+        _ = d.Set("status", v)
     }
     if v, exists := physicalInterface["auto-negotiation"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("auto_negotiation", b)
+            _ = d.Set("auto_negotiation", b)
         } else if s, ok := v.(string); ok {
-            d.Set("auto_negotiation", s == "true")
+            _ = d.Set("auto_negotiation", s == "true")
         }
     }
     if v, exists := physicalInterface["monitor-mode"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("monitor_mode", b)
+            _ = d.Set("monitor_mode", b)
         } else if s, ok := v.(string); ok {
-            d.Set("monitor_mode", s == "true")
+            _ = d.Set("monitor_mode", s == "true")
         }
     }
     if v, exists := physicalInterface["mac-addr"]; exists {
-        d.Set("mac_addr", fmt.Sprintf("%v", v))
+        _ = d.Set("mac_addr", fmt.Sprintf("%v", v))
     }
     if v, exists := physicalInterface["rx-ringsize"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("rx_ringsize", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("rx_ringsize", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("rx_ringsize", n)
         }
     }
     if v, exists := physicalInterface["tx-ringsize"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("tx_ringsize", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("tx_ringsize", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("tx_ringsize", n)
         }
     }
     if v, exists := physicalInterface["member-id"]; exists {
-        d.Set("member_id", fmt.Sprintf("%v", v))
+        _ = d.Set("member_id", fmt.Sprintf("%v", v))
     }
     if v, exists := physicalInterface["virtual-system-id"]; exists {
-        d.Set("virtual_system_id", fmt.Sprintf("%v", v))
+        if n, ok := toInt(v); ok {
+            _ = d.Set("virtual_system_id", n)
+        }
     }
     d.SetId(d.Id())
     return nil

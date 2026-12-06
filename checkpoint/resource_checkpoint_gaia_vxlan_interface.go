@@ -15,6 +15,11 @@ func resourceGaiaVxlanInterface() *schema.Resource {
         Read:   readGaiaVxlanInterface,
         Update: updateGaiaVxlanInterface,
         Delete: deleteGaiaVxlanInterface,
+        Importer: gaiaResourceImporter("vxlan-interface", map[string]schema.ValueType{
+            "virtual_system_id": schema.TypeInt,
+            "name": schema.TypeString,
+            "member_id": schema.TypeString,
+        }, "name"),
         Schema: map[string]*schema.Schema{
             "debug": {
                 Type:        schema.TypeBool,
@@ -322,8 +327,8 @@ func readGaiaVxlanInterface(d *schema.ResourceData, m interface{}) error {
     }
     if !showVxlanInterfaceRes.Success {
         if data := showVxlanInterfaceRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -338,131 +343,113 @@ func readGaiaVxlanInterface(d *schema.ResourceData, m interface{}) error {
 
     if v, exists := vxlanInterface["link-state"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("link_state", b)
+            _ = d.Set("link_state", b)
         } else if s, ok := v.(string); ok {
-            d.Set("link_state", s == "true")
+            _ = d.Set("link_state", s == "true")
         }
     }
     if v, exists := vxlanInterface["speed"]; exists {
-        d.Set("speed", fmt.Sprintf("%v", v))
+        _ = d.Set("speed", fmt.Sprintf("%v", v))
     }
     if v, exists := vxlanInterface["duplex"]; exists {
-        d.Set("duplex", fmt.Sprintf("%v", v))
+        _ = d.Set("duplex", fmt.Sprintf("%v", v))
     }
     if v, exists := vxlanInterface["tx-bytes"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("tx_bytes", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("tx_bytes", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("tx_bytes", n)
         }
     }
     if v, exists := vxlanInterface["tx-packets"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("tx_packets", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("tx_packets", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("tx_packets", n)
         }
     }
     if v, exists := vxlanInterface["rx-bytes"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("rx_bytes", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("rx_bytes", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("rx_bytes", n)
         }
     }
     if v, exists := vxlanInterface["rx-packets"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("rx_packets", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("rx_packets", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("rx_packets", n)
         }
     }
     if v, exists := vxlanInterface["member-of"]; exists {
-        d.Set("member_of", fmt.Sprintf("%v", v))
+        _ = d.Set("member_of", fmt.Sprintf("%v", v))
     }
     if v, exists := vxlanInterface["vxlan-id"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("vxlan_id", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("vxlan_id", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("vxlan_id", n)
         }
     }
     if v, exists := vxlanInterface["remote-ip-address"]; exists {
-        d.Set("remote_ip_address", fmt.Sprintf("%v", v))
+        _ = d.Set("remote_ip_address", fmt.Sprintf("%v", v))
     }
     if v, exists := vxlanInterface["destination-port"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("destination_port", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("destination_port", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("destination_port", n)
         }
     }
     if v, exists := vxlanInterface["mtu"]; exists {
-        d.Set("mtu", fmt.Sprintf("%v", v))
+        if n, ok := toInt(v); ok {
+            _ = d.Set("mtu", n)
+        }
     }
     if v, exists := vxlanInterface["ipv4-address"]; exists {
         _val := fmt.Sprintf("%v", v)
         if strings.HasPrefix(_val, "Not") {
             _val = ""
         }
-        d.Set("ipv4_address", _val)
+        _ = d.Set("ipv4_address", _val)
     }
     if v, exists := vxlanInterface["ipv4-mask-length"]; exists {
-        d.Set("ipv4_mask_length", fmt.Sprintf("%v", v))
+        if n, ok := toInt(v); ok {
+            _ = d.Set("ipv4_mask_length", n)
+        }
     }
     if v, exists := vxlanInterface["name"]; exists {
-        d.Set("name", fmt.Sprintf("%v", v))
+        _ = d.Set("name", fmt.Sprintf("%v", v))
     }
     if v, exists := vxlanInterface["enabled"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("enabled", b)
+            _ = d.Set("enabled", b)
         } else if s, ok := v.(string); ok {
-            d.Set("enabled", s == "true")
+            _ = d.Set("enabled", s == "true")
         }
     }
     if v, exists := vxlanInterface["ipv6-autoconfig"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("ipv6_autoconfig", b)
+            _ = d.Set("ipv6_autoconfig", b)
         } else if s, ok := v.(string); ok {
-            d.Set("ipv6_autoconfig", s == "true")
+            _ = d.Set("ipv6_autoconfig", s == "true")
         }
     }
     if v, exists := vxlanInterface["comments"]; exists {
-        d.Set("comments", fmt.Sprintf("%v", v))
+        _ = d.Set("comments", fmt.Sprintf("%v", v))
     }
     if v, exists := vxlanInterface["ipv6-address"]; exists {
         _val := fmt.Sprintf("%v", v)
         if strings.HasPrefix(_val, "Not") {
             _val = ""
         }
-        d.Set("ipv6_address", _val)
+        _ = d.Set("ipv6_address", _val)
     }
     if v, exists := vxlanInterface["ipv6-mask-length"]; exists {
-        d.Set("ipv6_mask_length", fmt.Sprintf("%v", v))
+        if n, ok := toInt(v); ok {
+            _ = d.Set("ipv6_mask_length", n)
+        }
     }
     if v, exists := vxlanInterface["ipv6-local-link-address"]; exists {
-        d.Set("ipv6_local_link_address", fmt.Sprintf("%v", v))
+        address := fmt.Sprintf("%v", v)
+        if strings.HasPrefix(address, "Not") {
+            address = ""
+        }
+        _ = d.Set("ipv6_local_link_address", address)
     }
     if v, exists := vxlanInterface["virtual-system-id"]; exists {
-        d.Set("virtual_system_id", fmt.Sprintf("%v", v))
+        if n, ok := toInt(v); ok {
+            _ = d.Set("virtual_system_id", n)
+        }
     }
     d.SetId(d.Id())
     return nil

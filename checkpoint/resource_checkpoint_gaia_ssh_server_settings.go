@@ -15,6 +15,10 @@ func resourceGaiaSshServerSettings() *schema.Resource {
         Read:   readGaiaSshServerSettings,
         Update: updateGaiaSshServerSettings,
         Delete: deleteGaiaSshServerSettings,
+        Importer: gaiaResourceImporter("ssh-server-settings", map[string]schema.ValueType{
+            "include_disabled_values": schema.TypeBool,
+            "member_id": schema.TypeString,
+        }),
         Schema: map[string]*schema.Schema{
             "debug": {
                 Type:        schema.TypeBool,
@@ -320,8 +324,8 @@ func readGaiaSshServerSettings(d *schema.ResourceData, m interface{}) error {
     }
     if !showSshServerSettingsRes.Success {
         if data := showSshServerSettingsRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -336,47 +340,37 @@ func readGaiaSshServerSettings(d *schema.ResourceData, m interface{}) error {
 
     if v, exists := sshServerSettings["password-authentication"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("password_authentication", b)
+            _ = d.Set("password_authentication", b)
         } else if s, ok := v.(string); ok {
-            d.Set("password_authentication", s == "true")
+            _ = d.Set("password_authentication", s == "true")
         }
     }
     if v, exists := sshServerSettings["permit-root-login"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("permit_root_login", b)
+            _ = d.Set("permit_root_login", b)
         } else if s, ok := v.(string); ok {
-            d.Set("permit_root_login", s == "true")
+            _ = d.Set("permit_root_login", s == "true")
         }
     }
     if v, exists := sshServerSettings["use-dns"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("use_dns", b)
+            _ = d.Set("use_dns", b)
         } else if s, ok := v.(string); ok {
-            d.Set("use_dns", s == "true")
+            _ = d.Set("use_dns", s == "true")
         }
     }
     if v, exists := sshServerSettings["client-alive-interval"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("client_alive_interval", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("client_alive_interval", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("client_alive_interval", n)
         }
     }
     if v, exists := sshServerSettings["login-grace-time"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("login_grace_time", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("login_grace_time", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("login_grace_time", n)
         }
     }
     if v, exists := sshServerSettings["member-id"]; exists {
-        d.Set("member_id", fmt.Sprintf("%v", v))
+        _ = d.Set("member_id", fmt.Sprintf("%v", v))
     }
     d.SetId(d.Id())
     return nil

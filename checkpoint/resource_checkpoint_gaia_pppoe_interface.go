@@ -15,6 +15,10 @@ func resourceGaiaPppoeInterface() *schema.Resource {
         Read:   readGaiaPppoeInterface,
         Update: updateGaiaPppoeInterface,
         Delete: deleteGaiaPppoeInterface,
+        Importer: gaiaResourceImporter("pppoe-interface", map[string]schema.ValueType{
+            "name": schema.TypeString,
+            "member_id": schema.TypeString,
+        }, "name"),
         Schema: map[string]*schema.Schema{
             "debug": {
                 Type:        schema.TypeBool,
@@ -413,8 +417,8 @@ func readGaiaPppoeInterface(d *schema.ResourceData, m interface{}) error {
     }
     if !showPppoeInterfaceRes.Success {
         if data := showPppoeInterfaceRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -449,48 +453,43 @@ func readGaiaPppoeInterface(d *schema.ResourceData, m interface{}) error {
                     "download_speed": fmt.Sprintf("%v", bw["download-speed"]),
                 }}
             }
-            d.Set("sd_wan", []interface{}{entry})
+            _ = d.Set("sd_wan", []interface{}{entry})
         }
     }
     if v, exists := pppoeInterface["name"]; exists {
-        d.Set("name", fmt.Sprintf("%v", v))
+        _ = d.Set("name", fmt.Sprintf("%v", v))
     }
     if v, exists := pppoeInterface["client-id"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("client_id", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("client_id", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("client_id", n)
         }
     }
     if v, exists := pppoeInterface["interface"]; exists {
-        d.Set("interface", fmt.Sprintf("%v", v))
+        _ = d.Set("interface", fmt.Sprintf("%v", v))
     }
     if v, exists := pppoeInterface["username"]; exists {
-        d.Set("username", fmt.Sprintf("%v", v))
+        _ = d.Set("username", fmt.Sprintf("%v", v))
     }
     if v, exists := pppoeInterface["password-hash"]; exists {
-        d.Set("password_hash", fmt.Sprintf("%v", v))
+        _ = d.Set("password_hash", fmt.Sprintf("%v", v))
     }
     if v, exists := pppoeInterface["use-peer-as-default-gateway"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("use_peer_as_default_gateway", b)
+            _ = d.Set("use_peer_as_default_gateway", b)
         } else if s, ok := v.(string); ok {
-            d.Set("use_peer_as_default_gateway", s == "true")
+            _ = d.Set("use_peer_as_default_gateway", s == "true")
         }
     }
     if v, exists := pppoeInterface["use-peer-dns"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("use_peer_dns", b)
+            _ = d.Set("use_peer_dns", b)
         } else if s, ok := v.(string); ok {
-            d.Set("use_peer_dns", s == "true")
+            _ = d.Set("use_peer_dns", s == "true")
         }
     }
     if v, exists := pppoeInterface["fake-peer-settings"]; exists {
         if fm, ok := v.(map[string]interface{}); ok {
-            d.Set("fake_peer_settings", []interface{}{map[string]interface{}{
+            _ = d.Set("fake_peer_settings", []interface{}{map[string]interface{}{
                 "address": fmt.Sprintf("%v", fm["address"]),
                 "enabled": fm["enabled"],
             }})
@@ -498,16 +497,16 @@ func readGaiaPppoeInterface(d *schema.ResourceData, m interface{}) error {
     }
     if v, exists := pppoeInterface["enabled"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("enabled", b)
+            _ = d.Set("enabled", b)
         } else if s, ok := v.(string); ok {
-            d.Set("enabled", s == "true")
+            _ = d.Set("enabled", s == "true")
         }
     }
     if v, exists := pppoeInterface["status"]; exists {
-        d.Set("status", fmt.Sprintf("%v", v))
+        _ = d.Set("status", fmt.Sprintf("%v", v))
     }
     if v, exists := pppoeInterface["comments"]; exists {
-        d.Set("comments", fmt.Sprintf("%v", v))
+        _ = d.Set("comments", fmt.Sprintf("%v", v))
     }
     d.SetId(d.Id())
     return nil

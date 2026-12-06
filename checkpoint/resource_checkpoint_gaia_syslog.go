@@ -15,6 +15,9 @@ func resourceGaiaSyslog() *schema.Resource {
         Read:   readGaiaSyslog,
         Update: updateGaiaSyslog,
         Delete: deleteGaiaSyslog,
+        Importer: gaiaResourceImporter("syslog", map[string]schema.ValueType{
+            "member_id": schema.TypeString,
+        }),
         Schema: map[string]*schema.Schema{
             "debug": {
                 Type:        schema.TypeBool,
@@ -240,8 +243,8 @@ func readGaiaSyslog(d *schema.ResourceData, m interface{}) error {
     }
     if !showSyslogRes.Success {
         if data := showSyslogRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -256,30 +259,40 @@ func readGaiaSyslog(d *schema.ResourceData, m interface{}) error {
 
     if v, exists := syslog["audit-log"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("audit_log", b)
+            _ = d.Set("audit_log", b)
         } else if s, ok := v.(string); ok {
-            d.Set("audit_log", s == "true")
+            _ = d.Set("audit_log", s == "true")
         }
     }
     if v, exists := syslog["cp-logs"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("cp_logs", b)
+            _ = d.Set("cp_logs", b)
         } else if s, ok := v.(string); ok {
-            d.Set("cp_logs", s == "true")
+            _ = d.Set("cp_logs", s == "true")
         }
     }
     if v, exists := syslog["send-to-mgmt"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("send_to_mgmt", b)
+            _ = d.Set("send_to_mgmt", b)
         } else if s, ok := v.(string); ok {
-            d.Set("send_to_mgmt", s == "true")
+            _ = d.Set("send_to_mgmt", s == "true")
         }
     }
     if v, exists := syslog["filename"]; exists {
-        d.Set("filename", fmt.Sprintf("%v", v))
+        _ = d.Set("filename", fmt.Sprintf("%v", v))
     }
-    if v, exists := syslog["tls-configuration"]; exists {
-        d.Set("tls_configuration", v)
+    if block, ok := syslog["tls-configuration"].(map[string]interface{}); ok {
+        tlsconfiguration := make(map[string]interface{})
+        if value, exists := block["ca_certification"]; exists && value != nil {
+            tlsconfiguration["ca_certification"] = fmt.Sprintf("%v", value)
+        }
+        if value, exists := block["private_key"]; exists && value != nil {
+            tlsconfiguration["private_key"] = fmt.Sprintf("%v", value)
+        }
+        if value, exists := block["public_key"]; exists && value != nil {
+            tlsconfiguration["public_key"] = fmt.Sprintf("%v", value)
+        }
+        _ = d.Set("tls_configuration", []interface{}{tlsconfiguration})
     }
     if v, exists := syslog["forwarded-logs-files"]; exists {
         if rawList, ok := v.([]interface{}); ok {
@@ -306,11 +319,11 @@ func readGaiaSyslog(d *schema.ResourceData, m interface{}) error {
                     }
                 }
             }
-            d.Set("forwarded_logs_files", filtered)
+            _ = d.Set("forwarded_logs_files", filtered)
         }
     }
     if v, exists := syslog["member-id"]; exists {
-        d.Set("member_id", fmt.Sprintf("%v", v))
+        _ = d.Set("member_id", fmt.Sprintf("%v", v))
     }
     d.SetId(d.Id())
     return nil
@@ -440,4 +453,4 @@ func deleteGaiaSyslog(d *schema.ResourceData, m interface{}) error {
         return nil
     }
 
-    
+

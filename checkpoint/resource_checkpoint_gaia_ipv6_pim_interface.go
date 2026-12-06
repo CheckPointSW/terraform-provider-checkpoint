@@ -15,6 +15,10 @@ func resourceGaiaIpv6PimInterface() *schema.Resource {
         Read:   readGaiaIpv6PimInterface,
         Update: updateGaiaIpv6PimInterface,
         Delete: deleteGaiaIpv6PimInterface,
+        Importer: gaiaResourceImporter("ipv6-pim-interface", map[string]schema.ValueType{
+            "name": schema.TypeString,
+            "member_id": schema.TypeString,
+        }, "name"),
         Schema: map[string]*schema.Schema{
             "debug": {
                 Type:        schema.TypeBool,
@@ -200,8 +204,8 @@ func readGaiaIpv6PimInterface(d *schema.ResourceData, m interface{}) error {
     }
     if !showIpv6PimInterfaceRes.Success {
         if data := showIpv6PimInterfaceRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -215,39 +219,34 @@ func readGaiaIpv6PimInterface(d *schema.ResourceData, m interface{}) error {
     log.Println("Read Ipv6PimInterface - Show JSON = ", safeCopyMap(ipv6PimInterface))
 
     if v, exists := ipv6PimInterface["name"]; exists {
-        d.Set("name", fmt.Sprintf("%v", v))
+        _ = d.Set("name", fmt.Sprintf("%v", v))
     }
     if v, exists := ipv6PimInterface["dr-priority"]; exists {
-        d.Set("dr_priority", fmt.Sprintf("%v", v))
+        _ = d.Set("dr_priority", fmt.Sprintf("%v", v))
     }
     if v, exists := ipv6PimInterface["dr-address"]; exists {
-        d.Set("dr_address", fmt.Sprintf("%v", v))
+        _ = d.Set("dr_address", fmt.Sprintf("%v", v))
     }
     if v, exists := ipv6PimInterface["mode"]; exists {
-        d.Set("mode", fmt.Sprintf("%v", v))
+        _ = d.Set("mode", fmt.Sprintf("%v", v))
     }
     if v, exists := ipv6PimInterface["neighbor-amount"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("neighbor_amount", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("neighbor_amount", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("neighbor_amount", n)
         }
     }
     if v, exists := ipv6PimInterface["state"]; exists {
-        d.Set("state", fmt.Sprintf("%v", v))
+        _ = d.Set("state", fmt.Sprintf("%v", v))
     }
     if v, exists := ipv6PimInterface["status"]; exists {
-        d.Set("status", fmt.Sprintf("%v", v))
+        _ = d.Set("status", fmt.Sprintf("%v", v))
     }
     if v, exists := ipv6PimInterface["member-id"]; exists {
-        d.Set("member_id", fmt.Sprintf("%v", v))
+        _ = d.Set("member_id", fmt.Sprintf("%v", v))
     }
     // enable-virtual-address is not returned by show-ipv6-pim-interface;
     // preserve the value configured by the user to avoid a perpetual diff.
-    d.Set("enable_virtual_address", d.Get("enable_virtual_address"))
+    _ = d.Set("enable_virtual_address", d.Get("enable_virtual_address"))
     d.SetId(d.Id())
     return nil
 }

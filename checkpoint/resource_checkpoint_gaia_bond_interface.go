@@ -15,6 +15,12 @@ func resourceGaiaBondInterface() *schema.Resource {
         Read:   readGaiaBondInterface,
         Update: updateGaiaBondInterface,
         Delete: deleteGaiaBondInterface,
+        Importer: gaiaResourceImporter("bond-interface", map[string]schema.ValueType{
+            "virtual_system_id": schema.TypeInt,
+            "name": schema.TypeString,
+            "member_id": schema.TypeString,
+            "resource_id": schema.TypeInt,
+        }, "name", "resource_id"),
         Schema: map[string]*schema.Schema{
             "debug": {
                 Type:        schema.TypeBool,
@@ -653,8 +659,8 @@ func readGaiaBondInterface(d *schema.ResourceData, m interface{}) error {
     }
     if !showBondInterfaceRes.Success {
         if data := showBondInterfaceRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -668,144 +674,116 @@ func readGaiaBondInterface(d *schema.ResourceData, m interface{}) error {
     log.Println("Read BondInterface - Show JSON = ", safeCopyMap(bondInterface))
 
     if v, exists := bondInterface["sd-wan"]; exists {
-        d.Set("sd_wan", v)
+        _ = d.Set("sd_wan", v)
     }
     if v, exists := bondInterface["name"]; exists {
-        d.Set("name", fmt.Sprintf("%v", v))
+        _ = d.Set("name", fmt.Sprintf("%v", v))
     }
     if v, exists := bondInterface["ip-conflicts"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("ip_conflicts", b)
+            _ = d.Set("ip_conflicts", b)
         } else if s, ok := v.(string); ok {
-            d.Set("ip_conflicts", s == "true")
+            _ = d.Set("ip_conflicts", s == "true")
         }
     }
     if v, exists := bondInterface["dhcp6"]; exists {
-        d.Set("dhcp6", v)
+        _ = d.Set("dhcp6", v)
     }
     if v, exists := bondInterface["dhcp"]; exists {
-        d.Set("dhcp", v)
+        _ = d.Set("dhcp", v)
     }
     if v, exists := bondInterface["link-state"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("link_state", b)
+            _ = d.Set("link_state", b)
         } else if s, ok := v.(string); ok {
-            d.Set("link_state", s == "true")
+            _ = d.Set("link_state", s == "true")
         }
     }
     if v, exists := bondInterface["speed"]; exists {
-        d.Set("speed", fmt.Sprintf("%v", v))
+        _ = d.Set("speed", fmt.Sprintf("%v", v))
     }
     if v, exists := bondInterface["duplex"]; exists {
-        d.Set("duplex", fmt.Sprintf("%v", v))
+        _ = d.Set("duplex", fmt.Sprintf("%v", v))
     }
     if v, exists := bondInterface["tx-bytes"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("tx_bytes", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("tx_bytes", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("tx_bytes", n)
         }
     }
     if v, exists := bondInterface["tx-packets"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("tx_packets", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("tx_packets", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("tx_packets", n)
         }
     }
     if v, exists := bondInterface["rx-bytes"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("rx_bytes", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("rx_bytes", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("rx_bytes", n)
         }
     }
     if v, exists := bondInterface["rx-packets"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("rx_packets", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("rx_packets", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("rx_packets", n)
         }
     }
     if v, exists := bondInterface["members"]; exists {
-        d.Set("members", v.([]interface{}))
+        if list, ok := v.([]interface{}); ok {
+            _ = d.Set("members", list)
+        }
     }
     if v, exists := bondInterface["mtu"]; exists {
-        d.Set("mtu", fmt.Sprintf("%v", v))
+        _ = d.Set("mtu", fmt.Sprintf("%v", v))
     }
     if v, exists := bondInterface["ipv4-address"]; exists {
         _val := fmt.Sprintf("%v", v)
         if strings.HasPrefix(_val, "Not") {
             _val = ""
         }
-        d.Set("ipv4_address", _val)
+        _ = d.Set("ipv4_address", _val)
     }
     if v, exists := bondInterface["ipv4-mask-length"]; exists {
-        d.Set("ipv4_mask_length", fmt.Sprintf("%v", v))
+        _ = d.Set("ipv4_mask_length", fmt.Sprintf("%v", v))
     }
     if v, exists := bondInterface["enabled"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("enabled", b)
+            _ = d.Set("enabled", b)
         } else if s, ok := v.(string); ok {
-            d.Set("enabled", s == "true")
+            _ = d.Set("enabled", s == "true")
         }
     }
     if v, exists := bondInterface["ipv6-autoconfig"]; exists {
         if b, ok := v.(bool); ok {
-            d.Set("ipv6_autoconfig", b)
+            _ = d.Set("ipv6_autoconfig", b)
         } else if s, ok := v.(string); ok {
-            d.Set("ipv6_autoconfig", s == "true")
+            _ = d.Set("ipv6_autoconfig", s == "true")
         }
     }
     if v, exists := bondInterface["comments"]; exists {
-        d.Set("comments", fmt.Sprintf("%v", v))
+        _ = d.Set("comments", fmt.Sprintf("%v", v))
     }
     if v, exists := bondInterface["ipv6-address"]; exists {
         _val := fmt.Sprintf("%v", v)
         if strings.HasPrefix(_val, "Not") {
             _val = ""
         }
-        d.Set("ipv6_address", _val)
+        _ = d.Set("ipv6_address", _val)
     }
     if v, exists := bondInterface["ipv6-mask-length"]; exists {
-        d.Set("ipv6_mask_length", fmt.Sprintf("%v", v))
+        _ = d.Set("ipv6_mask_length", fmt.Sprintf("%v", v))
     }
     if v, exists := bondInterface["ipv6-local-link-address"]; exists {
-        d.Set("ipv6_local_link_address", fmt.Sprintf("%v", v))
+        _ = d.Set("ipv6_local_link_address", fmt.Sprintf("%v", v))
     }
     if v, exists := bondInterface["xmit-hash-policy"]; exists {
-        d.Set("xmit_hash_policy", fmt.Sprintf("%v", v))
+        _ = d.Set("xmit_hash_policy", fmt.Sprintf("%v", v))
     }
     if v, exists := bondInterface["down-delay"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("down_delay", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("down_delay", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("down_delay", n)
         }
     }
     if v, exists := bondInterface["up-delay"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("up_delay", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("up_delay", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("up_delay", n)
         }
     }
     if v, exists := bondInterface["primary"]; exists {
@@ -813,40 +791,30 @@ func readGaiaBondInterface(d *schema.ResourceData, m interface{}) error {
         if strings.HasPrefix(_val, "Not") {
             _val = ""
         }
-        d.Set("primary", _val)
+        _ = d.Set("primary", _val)
     }
     if v, exists := bondInterface["lacp-rate"]; exists {
         _val := fmt.Sprintf("%v", v)
         if strings.HasPrefix(_val, "Not") {
             _val = ""
         }
-        d.Set("lacp_rate", _val)
+        _ = d.Set("lacp_rate", _val)
     }
     if v, exists := bondInterface["mode"]; exists {
-        d.Set("mode", fmt.Sprintf("%v", v))
+        _ = d.Set("mode", fmt.Sprintf("%v", v))
     }
     if v, exists := bondInterface["mii-interval"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("mii_interval", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("mii_interval", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("mii_interval", n)
         }
     }
     if v, exists := bondInterface["min-links"]; exists {
-        if f, ok := v.(float64); ok {
-            d.Set("min_links", int(f))
-        } else if s, ok := v.(string); ok {
-            var _n int
-            if _, _err := fmt.Sscanf(s, "%d", &_n); _err == nil {
-                d.Set("min_links", _n)
-            }
+        if n, ok := toInt(v); ok {
+            _ = d.Set("min_links", n)
         }
     }
     if v, exists := bondInterface["virtual-system-id"]; exists {
-        d.Set("virtual_system_id", fmt.Sprintf("%v", v))
+        _ = d.Set("virtual_system_id", fmt.Sprintf("%v", v))
     }
     d.SetId(d.Id())
     return nil

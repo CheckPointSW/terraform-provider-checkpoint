@@ -15,12 +15,22 @@ This resource allows you to execute Check Point Vxlan Interface.
 
 ```hcl
 resource "checkpoint_gaia_vxlan_interface" "example" {
+  name              = "vxlan100"
   vxlan_id          = 100
   member_of         = "eth0"
   remote_ip_address = "10.0.0.1"
+  destination_port  = 4789
+  mtu               = 1450
+  ipv6_autoconfig   = false
   comments          = "example vxlan tunnel"
 }
 ```
+
+This example uses an MTU of `1450` with a parent interface MTU of `1500`.
+Choose an MTU accepted by Gaia for the parent interface. When setting `mtu`
+during creation, also specify the matching interface `name` (`vxlan<vxlan_id>`).
+Setting the optional defaults explicitly avoids a later plan proposing to remove
+values returned by Gaia, including the destination port, which forces replacement.
 
 ## Argument Reference
 
@@ -61,3 +71,26 @@ The following arguments are supported:
 * `tx_packets` - (Computed) Computed field, returned in the response. 
 * `rx_bytes` - (Computed) Computed field, returned in the response. 
 * `rx_packets` - (Computed) Computed field, returned in the response. 
+
+
+## Import
+
+Use the existing interface's `name`, such as `vxlan100`, as the import ID, not
+the numeric VXLAN identifier (`100`). When creating an interface, the provider
+derives its name as `vxlan<vxlan_id>` if the name is omitted.
+
+```shell
+terraform import checkpoint_gaia_vxlan_interface.example 'vxlan100'
+```
+
+To specify optional read context or filters (`virtual_system_id`, `member_id`), use a JSON object with Terraform attribute names and include all required lookup fields.
+
+```shell
+terraform import checkpoint_gaia_vxlan_interface.example '{"name":"vxlan100","member_id":"1_1"}'
+```
+
+IDs beginning with `{` must use the JSON-object form; JSON syntax is reserved for structured import IDs.
+
+`member_id` selects the member used for reads; it does not restrict later writes to that member. Gaia set operations retain the scope documented by the resource.
+
+Create a matching resource block before importing, and review `terraform plan` afterward. The importer first validates and records the lookup fields; Terraform then calls the resource reader to fetch existing configuration. Import does not create the resource or recover write-only values such as passwords.

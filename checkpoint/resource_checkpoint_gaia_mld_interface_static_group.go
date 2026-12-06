@@ -15,6 +15,11 @@ func resourceGaiaMldInterfaceStaticGroup() *schema.Resource {
         Read:   readGaiaMldInterfaceStaticGroup,
         Update: updateGaiaMldInterfaceStaticGroup,
         Delete: deleteGaiaMldInterfaceStaticGroup,
+        Importer: gaiaResourceImporter("mld-interface-static-group", map[string]schema.ValueType{
+            "interface": schema.TypeString,
+            "static_group": schema.TypeString,
+            "member_id": schema.TypeString,
+        }, "interface", "static_group"),
         Schema: map[string]*schema.Schema{
             "debug": {
                 Type:        schema.TypeBool,
@@ -256,8 +261,8 @@ func readGaiaMldInterfaceStaticGroup(d *schema.ResourceData, m interface{}) erro
     }
     if !showMldInterfaceStaticGroupRes.Success {
         if data := showMldInterfaceStaticGroupRes.GetData(); data != nil {
-            if code, exists := data["code"]; exists {
-                if strings.Contains(strings.ToLower(code.(string)), "not_found") || strings.Contains(strings.ToLower(code.(string)), "object_not_found") {
+            if codeText, ok := data["code"].(string); ok {
+                if strings.Contains(strings.ToLower(codeText), "not_found") || strings.Contains(strings.ToLower(codeText), "object_not_found") {
                     d.SetId("")
                     return nil
                 }
@@ -271,24 +276,26 @@ func readGaiaMldInterfaceStaticGroup(d *schema.ResourceData, m interface{}) erro
     log.Println("Read MldInterfaceStaticGroup - Show JSON = ", safeCopyMap(mldInterfaceStaticGroup))
 
     if v, exists := mldInterfaceStaticGroup["interface"]; exists {
-        d.Set("interface", fmt.Sprintf("%v", v))
+        _ = d.Set("interface", fmt.Sprintf("%v", v))
     }
     if v, exists := mldInterfaceStaticGroup["static-group"]; exists {
-        d.Set("static_group", fmt.Sprintf("%v", v))
+        _ = d.Set("static_group", fmt.Sprintf("%v", v))
     }
     if v, exists := mldInterfaceStaticGroup["group-count"]; exists {
-        d.Set("group_count", fmt.Sprintf("%v", v))
+        _ = d.Set("group_count", fmt.Sprintf("%v", v))
     }
     if v, exists := mldInterfaceStaticGroup["group-increment"]; exists {
         s := fmt.Sprintf("%v", v)
         if s == "::1" { s = "default" }
-        d.Set("group_increment", s)
+        _ = d.Set("group_increment", s)
     }
     if v, exists := mldInterfaceStaticGroup["sources"]; exists {
-        d.Set("sources", v.([]interface{}))
+        if list, ok := v.([]interface{}); ok {
+            _ = d.Set("sources", list)
+        }
     }
     if v, exists := mldInterfaceStaticGroup["member-id"]; exists {
-        d.Set("member_id", fmt.Sprintf("%v", v))
+        _ = d.Set("member_id", fmt.Sprintf("%v", v))
     }
     d.SetId(d.Id())
     return nil
