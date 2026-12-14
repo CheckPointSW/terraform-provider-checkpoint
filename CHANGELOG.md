@@ -1,3 +1,29 @@
+## 3.5.0 (December 14, 2026)
+
+ENHANCEMENTS
+* Add `terraform import` support to GAiA resources
+
+FEATURES
+* **New Resource:** `checkpoint_management_dscp_service_class`
+* **New Resource:** `checkpoint_management_sdwan_nat`
+* **New Resource:** `checkpoint_management_sdwan_nat_gateway_settings`
+* **New Resource:** `checkpoint_management_sdwan_qos`
+* **New Resource:** `checkpoint_management_sdwan_rule`
+* **New Resource:** `checkpoint_management_sdwan_section`
+* **New Resource:** `checkpoint_management_wan_link`
+* **New Data Source:** `checkpoint_management_dscp_service_class`
+* **New Data Source:** `checkpoint_management_dscp_traffic_class`
+* **New Data Source:** `checkpoint_management_sdwan_layer`
+* **New Data Source:** `checkpoint_management_sdwan_nat`
+* **New Data Source:** `checkpoint_management_sdwan_nat_gateway_settings`
+* **New Data Source:** `checkpoint_management_sdwan_qos`
+* **New Data Source:** `checkpoint_management_sdwan_rule`
+* **New Data Source:** `checkpoint_management_sdwan_section`
+* **New Data Source:** `checkpoint_management_wan_link`
+
+BUG FIXES
+* Validate `service_resource` type before casting in `checkpoint_management_access_rule` resource and data source
+
 ## 3.4.0 (September 16, 2026)
 
 ENHANCEMENTS
