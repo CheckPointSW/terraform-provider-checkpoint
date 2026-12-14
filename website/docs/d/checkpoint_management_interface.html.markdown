@@ -41,6 +41,8 @@ The following arguments are supported:
 * `anti_spoofing` - Enable anti-spoofing. 
 * `anti_spoofing_settings` -  Anti Spoofing Settings.anti_spoofing_settings blocks are documented below.
 * `cluster_members` -  Network interface settings for cluster members.cluster_members blocks are documented below.
+* `network_access_settings` - Advanced network configuration settings. network_access_settings blocks are documented below.
+* `sdwan_interface_settings` - SD-WAN interface configuration settings. sdwan_interface_settings blocks are documented below.
 * `cluster_network_type` -Cluster interface type. 
 * `dynamic_ip` -  Enable dynamic interface. 
 * `ipv4_address` -IPv4 network address. 
@@ -85,6 +87,8 @@ The following arguments are supported:
 * `ipv6_network_mask` -  IPv6 network address. 
 * `ipv4_mask_length` - IPv4 network mask length. 
 * `ipv6_mask_length` -  IPv6 network mask length. 
+* `member_override_network_access_settings` - Enable cluster member to override advanced network configuration settings.
+* `override_network_access_settings` - Override advanced network configuration settings. override_network_access_settings blocks are documented below.
 
 
 
@@ -118,3 +122,31 @@ The following arguments are supported:
 * `ip_address_behind_this_interface` - Network settings behind this interface.
 * `specific_network` -  Network behind this interface.
 * `specific_network_uid` - N/A 
+
+`network_access_settings` supports the following:
+
+* `assigned_circuits` - List of assigned circuit objects identified by name or UID.
+* `static_nat_ipv4_address` - Static NAT IPv4 address.
+* `static_nat_ipv6_address` - Static NAT IPv6 address.
+* `next_hop_mode` - Next hop selection method for IPv4 traffic. When set to 'custom' custom_next_hop_ipv4_address must be specified.
+* `custom_next_hop_ipv4_address` - Custom next hop IPv4 address. Available only when next_hop_mode is 'custom'.
+* `next_hop_mode_ipv6` - Next hop selection method for IPv6 traffic. When set to 'custom' custom_next_hop_ipv6_address must be specified.
+* `custom_next_hop_ipv6_address` - Custom next hop IPv6 address. Available only when next_hop_mode_ipv6 is 'custom'.
+
+`sdwan_interface_settings` supports the following:
+
+* `download_bandwidth` - Download bandwidth in Mbps.
+* `enable_download_bandwidth` - Enable download bandwidth limit.
+* `enable_qos_download` - Enable QoS for download traffic.
+* `enable_qos_upload` - Enable QoS for upload traffic.
+* `enable_symmetric_return` - Enable symmetric return routing.
+* `enable_upload_bandwidth` - Enable upload bandwidth limit.
+* `upload_bandwidth` - Upload bandwidth in Mbps.
+* `wan_link` - WAN link object identified by name or UID.
+
+`override_network_access_settings` supports the following:
+
+* `next_hop_mode` - Next hop selection method for IPv4 traffic. When set to 'custom' custom_next_hop_ipv4_address must be specified.
+* `custom_next_hop_ipv4_address` - Custom next hop IPv4 address. Available only when next_hop_mode is 'custom'.
+* `next_hop_mode_ipv6` - Next hop selection method for IPv6 traffic. When set to 'custom' custom_next_hop_ipv6_address must be specified.
+* `custom_next_hop_ipv6_address` - Custom next hop IPv6 address. Available only when next_hop_mode_ipv6 is 'custom'.

@@ -127,7 +127,17 @@ func resourceManagementPackage() *schema.Resource {
 				Type:        schema.TypeString,
 				Optional:    true,
 				Description: "Comments string.",
+			}, "sd_wan": {
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: "True - enables, False - disables SD-WAN policy, empty - nothing is changed.",
 			},
+			"sd_wan_layer": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: "SD-WAN policy layer.",
+			},
+
 			"tags": {
 				Type:        schema.TypeSet,
 				Optional:    true,
@@ -316,6 +326,13 @@ func readManagementPackage(d *schema.ResourceData, m interface{}) error {
 
 	if v := _package["color"]; v != nil {
 		_ = d.Set("color", v)
+	}
+	if v := _package["sd-wan"]; v != nil {
+		_ = d.Set("sd_wan", v)
+	}
+	
+	if v := _package["sd-wan-layer"]; v != nil {
+		_ = d.Set("sd_wan_layer", v.(map[string]interface{})["name"])
 	}
 
 	if _package["tags"] != nil {

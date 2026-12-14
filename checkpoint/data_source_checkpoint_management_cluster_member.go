@@ -63,6 +63,40 @@ func dataSourceManagementClusterMember() *schema.Resource {
 							Computed:    true,
 							Description: "IPv6 address.",
 						},
+						"member_override_network_access_settings": {
+							Type:        schema.TypeBool,
+							Computed:    true,
+							Description: "Enable cluster member to override advanced network configuration settings.",
+						},
+						"override_network_access_settings": {
+							Type:        schema.TypeList,
+							Computed:    true,
+							Description: "Override advanced network configuration settings.",
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"next_hop_mode": {
+										Type:        schema.TypeString,
+										Computed:    true,
+										Description: "Next hop selection method for IPv4 traffic. When set to 'custom' custom_next_hop_ipv4_address must be specified.",
+									},
+									"custom_next_hop_ipv4_address": {
+										Type:        schema.TypeString,
+										Computed:    true,
+										Description: "Custom next hop IPv4 address. Available only when next_hop_mode is 'custom'.",
+									},
+									"next_hop_mode_ipv6": {
+										Type:        schema.TypeString,
+										Computed:    true,
+										Description: "Next hop selection method for IPv6 traffic. When set to 'custom' custom_next_hop_ipv6_address must be specified.",
+									},
+									"custom_next_hop_ipv6_address": {
+										Type:        schema.TypeString,
+										Computed:    true,
+										Description: "Custom next hop IPv6 address. Available only when next_hop_mode_ipv6 is 'custom'.",
+									},
+								},
+							},
+						},
 						"ipv6_mask_length": {
 							Type:        schema.TypeInt,
 							Computed:    true,
@@ -309,7 +343,7 @@ func dataSourceManagementClusterMemberRead(d *schema.ResourceData, m interface{}
 						interfacesMapToAdd["name"] = v
 					}
 					if v, _ := interfacesMap["ipv6-address"]; v != nil {
-						interfacesMapToAdd["ipv^_address"] = v
+						interfacesMapToAdd["ipv6_address"] = v
 					}
 					if v, _ := interfacesMap["ipv6-mask-length"]; v != nil {
 						interfacesMapToAdd["ipv6_mask_length"] = v
@@ -319,6 +353,26 @@ func dataSourceManagementClusterMemberRead(d *schema.ResourceData, m interface{}
 					}
 					if v, _ := interfacesMap["uid"]; v != nil {
 						interfacesMapToAdd["uid"] = v
+					}
+					if v := interfacesMap["member-override-network-access-settings"]; v != nil {
+						interfacesMapToAdd["member_override_network_access_settings"] = v
+					}
+					if v := interfacesMap["override-network-access-settings"]; v != nil {
+						overrideNetworkAccessSettingsJson := v.(map[string]interface{})
+						overrideNetworkAccessSettingsState := make(map[string]interface{})
+						if v := overrideNetworkAccessSettingsJson["next-hop-mode"]; v != nil {
+							overrideNetworkAccessSettingsState["next_hop_mode"] = v
+						}
+						if v := overrideNetworkAccessSettingsJson["custom-next-hop-ipv4-address"]; v != nil {
+							overrideNetworkAccessSettingsState["custom_next_hop_ipv4_address"] = v
+						}
+						if v := overrideNetworkAccessSettingsJson["next-hop-mode-ipv6"]; v != nil {
+							overrideNetworkAccessSettingsState["next_hop_mode_ipv6"] = v
+						}
+						if v := overrideNetworkAccessSettingsJson["custom-next-hop-ipv6-address"]; v != nil {
+							overrideNetworkAccessSettingsState["custom_next_hop_ipv6_address"] = v
+						}
+						interfacesMapToAdd["override_network_access_settings"] = []interface{}{overrideNetworkAccessSettingsState}
 					}
 					interfacesListToReturn = append(interfacesListToReturn, interfacesMapToAdd)
 				}

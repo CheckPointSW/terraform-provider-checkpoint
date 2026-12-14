@@ -119,6 +119,117 @@ func resourceManagementSimpleGateway() *schema.Resource {
 					},
 				},
 			},
+			"enable_sdwan": {
+				Type:        schema.TypeBool,
+				Optional:    true,
+				Description: "SD-WAN blade enabled.",
+			},
+			"sdwan_settings": {
+				Type:        schema.TypeList,
+				Optional:    true,
+				Computed:    true,
+				Description: "SD-WAN Settings.",
+				MaxItems:    1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"dns_proxy_settings": {
+							Type:        schema.TypeList,
+							Optional:    true,
+							Computed:    true,
+							Description: "DNS Proxy settings.",
+							MaxItems:    1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"dns_ttl": {
+										Type:        schema.TypeInt,
+										Optional:    true,
+										Computed:    true,
+										Description: "DNS TTL (seconds).",
+									},
+									"enabled": {
+										Type:        schema.TypeBool,
+										Optional:    true,
+										Computed:    true,
+										Description: "Enable DNS Proxy.",
+									},
+								},
+							},
+						},
+						"overlay_probing_settings": {
+							Type:        schema.TypeList,
+							Optional:    true,
+							Computed:    true,
+							Description: "SD-WAN Overlay Probing Settings.",
+							MaxItems:    1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"passive_overlay_probing": {
+										Type:        schema.TypeBool,
+										Optional:    true,
+										Computed:    true,
+										Description: "Enables or disables passive probing for overlay tunnels. Monitors actual traffic passing through the tunnel to measure packet loss, latency and jitter.",
+									},
+									"on_demand_overlay_probing": {
+										Type:        schema.TypeList,
+										Optional:    true,
+										Computed:    true,
+										Description: "On-demand overlay probing settings for overlay tunnels.",
+										MaxItems:    1,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"enabled": {
+													Type:        schema.TypeBool,
+													Optional:    true,
+													Computed:    true,
+													Description: "Enables or disables probing on demand for overlay tunnels.",
+												},
+												"probe_when_idle": {
+													Type:        schema.TypeBool,
+													Optional:    true,
+													Computed:    true,
+													Description: "Determines whether probes should continue to be sent for idle tunnels.",
+												},
+												"idle_probing_interval": {
+													Type:        schema.TypeInt,
+													Optional:    true,
+													Computed:    true,
+													Description: "Defines how often (in seconds) to collect performance metrics for tunnels without traffic. Valid values 180-3600.",
+												},
+												"consider_as_idle_after": {
+													Type:        schema.TypeInt,
+													Optional:    true,
+													Computed:    true,
+													Description: "Specifies the number of seconds the tunnel has no actual traffic before it is considered idle. Valid values 40-3600.",
+												},
+											},
+										},
+									},
+								},
+							},
+						},
+						"additional_data": {
+							Type:        schema.TypeList,
+							Optional:    true,
+							Computed:    true,
+							Description: "Additional data as key-value pairs.",
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"key": {
+										Type:        schema.TypeString,
+										Optional:    true,
+										Description: "Key name for the additional data item.",
+									},
+									"value": {
+										Type:        schema.TypeString,
+										Optional:    true,
+										Description: "Value for the additional data item.",
+									},
+								},
+							},
+						},
+					},
+				},
+			},
 			"enable_https_inspection": {
 				Type:        schema.TypeBool,
 				Optional:    true,
@@ -1336,6 +1447,121 @@ func resourceManagementSimpleGateway() *schema.Resource {
 							Type:        schema.TypeString,
 							Optional:    true,
 							Description: "IPv4 network mask length.",
+						},
+						"network_access_settings": {
+							Type:        schema.TypeList,
+							Optional:    true,
+							Computed:    true,
+							Description: "Advanced network configuration settings.",
+							MaxItems:    1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"assigned_circuits": {
+										Type:        schema.TypeSet,
+										Optional:    true,
+										Computed:    true,
+										Description: "List of assigned circuit objects identified by name or UID.",
+										Elem: &schema.Schema{
+											Type: schema.TypeString,
+										},
+									},
+									"static_nat_ipv4_address": {
+										Type:        schema.TypeString,
+										Optional:    true,
+										Computed:    true,
+										Description: "Static NAT IPv4 address.",
+									},
+									"static_nat_ipv6_address": {
+										Type:        schema.TypeString,
+										Optional:    true,
+										Computed:    true,
+										Description: "Static NAT IPv6 address.",
+									},
+									"next_hop_mode": {
+										Type:        schema.TypeString,
+										Optional:    true,
+										Computed:    true,
+										Description: "Next hop selection method for IPv4 traffic. When set to 'custom' custom_next_hop_ipv4_address must be specified.",
+									},
+									"custom_next_hop_ipv4_address": {
+										Type:        schema.TypeString,
+										Optional:    true,
+										Computed:    true,
+										Description: "Custom next hop IPv4 address. Available only when next_hop_mode is 'custom'.",
+									},
+									"next_hop_mode_ipv6": {
+										Type:        schema.TypeString,
+										Optional:    true,
+										Computed:    true,
+										Description: "Next hop selection method for IPv6 traffic. When set to 'custom' custom_next_hop_ipv6_address must be specified.",
+									},
+									"custom_next_hop_ipv6_address": {
+										Type:        schema.TypeString,
+										Optional:    true,
+										Computed:    true,
+										Description: "Custom next hop IPv6 address. Available only when next_hop_mode_ipv6 is 'custom'.",
+									},
+								},
+							},
+						},
+						"sdwan_interface_settings": {
+							Type:        schema.TypeList,
+							Optional:    true,
+							Computed:    true,
+							Description: "SD-WAN interface configuration settings.",
+							MaxItems:    1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"download_bandwidth": {
+										Type:        schema.TypeInt,
+										Optional:    true,
+										Computed:    true,
+										Description: "Download bandwidth in Mbps.",
+									},
+									"enable_download_bandwidth": {
+										Type:        schema.TypeBool,
+										Optional:    true,
+										Computed:    true,
+										Description: "Enable download bandwidth limit.",
+									},
+									"enable_qos_download": {
+										Type:        schema.TypeBool,
+										Optional:    true,
+										Computed:    true,
+										Description: "Enable QoS for download traffic.",
+									},
+									"enable_qos_upload": {
+										Type:        schema.TypeBool,
+										Optional:    true,
+										Computed:    true,
+										Description: "Enable QoS for upload traffic.",
+									},
+									"enable_symmetric_return": {
+										Type:        schema.TypeBool,
+										Optional:    true,
+										Computed:    true,
+										Description: "Enable symmetric return routing.",
+									},
+									"enable_upload_bandwidth": {
+										Type:        schema.TypeBool,
+										Optional:    true,
+										Computed:    true,
+										Description: "Enable upload bandwidth limit.",
+									},
+									"upload_bandwidth": {
+										Type:        schema.TypeInt,
+										Optional:    true,
+										Computed:    true,
+										Description: "Upload bandwidth in Mbps.",
+									},
+									"wan_link": {
+										Type:        schema.TypeString,
+										Optional:    true,
+										Computed:    true,
+										Description: "WAN link object identified by name or UID.",
+									},
+								},
+							},
 						},
 						"ipv6_mask_length": {
 							Type:        schema.TypeString,
@@ -3159,6 +3385,60 @@ func createManagementSimpleGateway(d *schema.ResourceData, m interface{}) error 
 		}
 	}
 
+	if v, ok := d.GetOkExists("enable_sdwan"); ok {
+		gateway["enable-sdwan"] = v.(bool)
+	}
+	if _, ok := d.GetOk("sdwan_settings"); ok {
+		sdwanSettingsPayload := make(map[string]interface{})
+		if _, ok := d.GetOk("sdwan_settings.0.dns_proxy_settings"); ok {
+			dnsProxySettingsPayload := make(map[string]interface{})
+			if v, ok := d.GetOk("sdwan_settings.0.dns_proxy_settings.0.dns_ttl"); ok {
+				dnsProxySettingsPayload["dns-ttl"] = v.(int)
+			}
+			if v, ok := d.GetOkExists("sdwan_settings.0.dns_proxy_settings.0.enabled"); ok {
+				dnsProxySettingsPayload["enabled"] = v.(bool)
+			}
+			sdwanSettingsPayload["dns-proxy-settings"] = dnsProxySettingsPayload
+		}
+		if _, ok := d.GetOk("sdwan_settings.0.overlay_probing_settings"); ok {
+			overlayProbingSettingsPayload := make(map[string]interface{})
+			if v, ok := d.GetOkExists("sdwan_settings.0.overlay_probing_settings.0.passive_overlay_probing"); ok {
+				overlayProbingSettingsPayload["passive-overlay-probing"] = v.(bool)
+			}
+			if _, ok := d.GetOk("sdwan_settings.0.overlay_probing_settings.0.on_demand_overlay_probing"); ok {
+				onDemandOverlayProbingPayload := make(map[string]interface{})
+				if v, ok := d.GetOkExists("sdwan_settings.0.overlay_probing_settings.0.on_demand_overlay_probing.0.enabled"); ok {
+					onDemandOverlayProbingPayload["enabled"] = v.(bool)
+				}
+				if v, ok := d.GetOkExists("sdwan_settings.0.overlay_probing_settings.0.on_demand_overlay_probing.0.probe_when_idle"); ok {
+					onDemandOverlayProbingPayload["probe-when-idle"] = v.(bool)
+				}
+				if v, ok := d.GetOk("sdwan_settings.0.overlay_probing_settings.0.on_demand_overlay_probing.0.idle_probing_interval"); ok {
+					onDemandOverlayProbingPayload["idle-probing-interval"] = v.(int)
+				}
+				if v, ok := d.GetOk("sdwan_settings.0.overlay_probing_settings.0.on_demand_overlay_probing.0.consider_as_idle_after"); ok {
+					onDemandOverlayProbingPayload["consider-as-idle-after"] = v.(int)
+				}
+				overlayProbingSettingsPayload["on-demand-overlay-probing"] = onDemandOverlayProbingPayload
+			}
+			sdwanSettingsPayload["overlay-probing-settings"] = overlayProbingSettingsPayload
+		}
+		if v, ok := d.GetOk("sdwan_settings.0.additional_data"); ok {
+			var additionalDataPayload []map[string]interface{}
+			for idx := range v.([]interface{}) {
+				item := make(map[string]interface{})
+				if v, ok := d.GetOk("sdwan_settings.0.additional_data." + strconv.Itoa(idx) + ".key"); ok {
+					item["key"] = v.(string)
+				}
+				if v, ok := d.GetOk("sdwan_settings.0.additional_data." + strconv.Itoa(idx) + ".value"); ok {
+					item["value"] = v.(string)
+				}
+				additionalDataPayload = append(additionalDataPayload, item)
+			}
+			sdwanSettingsPayload["additional-data"] = additionalDataPayload
+		}
+		gateway["sdwan-settings"] = sdwanSettingsPayload
+	}
 	if v, ok := d.GetOkExists("enable_https_inspection"); ok {
 		gateway["enable-https-inspection"] = v.(bool)
 	}
@@ -3877,6 +4157,59 @@ func createManagementSimpleGateway(d *schema.ResourceData, m interface{}) error 
 				}
 				if v, ok := d.GetOkExists("interfaces." + strconv.Itoa(i) + ".dynamic_ip"); ok {
 					interfacePayload["dynamic-ip"] = v.(bool)
+				}
+				if _, ok := d.GetOk("interfaces." + strconv.Itoa(i) + ".network_access_settings"); ok {
+					networkAccessSettingsPayload := make(map[string]interface{})
+					if v, ok := d.GetOk("interfaces." + strconv.Itoa(i) + ".network_access_settings.0.assigned_circuits"); ok {
+						networkAccessSettingsPayload["assigned-circuits"] = v.(*schema.Set).List()
+					}
+					if v, ok := d.GetOk("interfaces." + strconv.Itoa(i) + ".network_access_settings.0.static_nat_ipv4_address"); ok {
+						networkAccessSettingsPayload["static-nat-ipv4-address"] = v.(string)
+					}
+					if v, ok := d.GetOk("interfaces." + strconv.Itoa(i) + ".network_access_settings.0.static_nat_ipv6_address"); ok {
+						networkAccessSettingsPayload["static-nat-ipv6-address"] = v.(string)
+					}
+					if v, ok := d.GetOk("interfaces." + strconv.Itoa(i) + ".network_access_settings.0.next_hop_mode"); ok {
+						networkAccessSettingsPayload["next-hop-mode"] = v.(string)
+					}
+					if v, ok := d.GetOk("interfaces." + strconv.Itoa(i) + ".network_access_settings.0.custom_next_hop_ipv4_address"); ok {
+						networkAccessSettingsPayload["custom-next-hop-ipv4-address"] = v.(string)
+					}
+					if v, ok := d.GetOk("interfaces." + strconv.Itoa(i) + ".network_access_settings.0.next_hop_mode_ipv6"); ok {
+						networkAccessSettingsPayload["next-hop-mode-ipv6"] = v.(string)
+					}
+					if v, ok := d.GetOk("interfaces." + strconv.Itoa(i) + ".network_access_settings.0.custom_next_hop_ipv6_address"); ok {
+						networkAccessSettingsPayload["custom-next-hop-ipv6-address"] = v.(string)
+					}
+					interfacePayload["network-access-settings"] = networkAccessSettingsPayload
+				}
+				if _, ok := d.GetOk("interfaces." + strconv.Itoa(i) + ".sdwan_interface_settings"); ok {
+					sdwanInterfaceSettingsPayload := make(map[string]interface{})
+					if v, ok := d.GetOk("interfaces." + strconv.Itoa(i) + ".sdwan_interface_settings.0.download_bandwidth"); ok {
+						sdwanInterfaceSettingsPayload["download-bandwidth"] = v.(int)
+					}
+					if v, ok := d.GetOkExists("interfaces." + strconv.Itoa(i) + ".sdwan_interface_settings.0.enable_download_bandwidth"); ok {
+						sdwanInterfaceSettingsPayload["enable-download-bandwidth"] = v.(bool)
+					}
+					if v, ok := d.GetOkExists("interfaces." + strconv.Itoa(i) + ".sdwan_interface_settings.0.enable_qos_download"); ok {
+						sdwanInterfaceSettingsPayload["enable-qos-download"] = v.(bool)
+					}
+					if v, ok := d.GetOkExists("interfaces." + strconv.Itoa(i) + ".sdwan_interface_settings.0.enable_qos_upload"); ok {
+						sdwanInterfaceSettingsPayload["enable-qos-upload"] = v.(bool)
+					}
+					if v, ok := d.GetOkExists("interfaces." + strconv.Itoa(i) + ".sdwan_interface_settings.0.enable_symmetric_return"); ok {
+						sdwanInterfaceSettingsPayload["enable-symmetric-return"] = v.(bool)
+					}
+					if v, ok := d.GetOkExists("interfaces." + strconv.Itoa(i) + ".sdwan_interface_settings.0.enable_upload_bandwidth"); ok {
+						sdwanInterfaceSettingsPayload["enable-upload-bandwidth"] = v.(bool)
+					}
+					if v, ok := d.GetOk("interfaces." + strconv.Itoa(i) + ".sdwan_interface_settings.0.upload_bandwidth"); ok {
+						sdwanInterfaceSettingsPayload["upload-bandwidth"] = v.(int)
+					}
+					if v, ok := d.GetOk("interfaces." + strconv.Itoa(i) + ".sdwan_interface_settings.0.wan_link"); ok {
+						sdwanInterfaceSettingsPayload["wan-link"] = v.(string)
+					}
+					interfacePayload["sdwan-interface-settings"] = sdwanInterfaceSettingsPayload
 				}
 				interfacesPayload = append(interfacesPayload, interfacePayload)
 			}
@@ -4973,6 +5306,69 @@ func readManagementSimpleGateway(d *schema.ResourceData, m interface{}) error {
 		_ = d.Set("advanced_settings", nil)
 	}
 
+	if v := gateway["enable-sdwan"]; v != nil {
+		_ = d.Set("enable_sdwan", v)
+	} else {
+		_ = d.Set("enable_sdwan", nil)
+	}
+	if v := gateway["sdwan-settings"]; v != nil {
+		sdwanSettingsJson := v.(map[string]interface{})
+		sdwanSettingsState := make(map[string]interface{})
+		if v := sdwanSettingsJson["dns-proxy-settings"]; v != nil {
+			dnsProxySettingsJson := v.(map[string]interface{})
+			dnsProxySettingsState := make(map[string]interface{})
+			if v := dnsProxySettingsJson["dns-ttl"]; v != nil {
+				dnsProxySettingsState["dns_ttl"] = v
+			}
+			if v := dnsProxySettingsJson["enabled"]; v != nil {
+				dnsProxySettingsState["enabled"] = v
+			}
+			sdwanSettingsState["dns_proxy_settings"] = []interface{}{dnsProxySettingsState}
+		}
+		if v := sdwanSettingsJson["overlay-probing-settings"]; v != nil {
+			overlayProbingSettingsJson := v.(map[string]interface{})
+			overlayProbingSettingsState := make(map[string]interface{})
+			if v := overlayProbingSettingsJson["passive-overlay-probing"]; v != nil {
+				overlayProbingSettingsState["passive_overlay_probing"] = v
+			}
+			if v := overlayProbingSettingsJson["on-demand-overlay-probing"]; v != nil {
+				onDemandOverlayProbingJson := v.(map[string]interface{})
+				onDemandOverlayProbingState := make(map[string]interface{})
+				if v := onDemandOverlayProbingJson["enabled"]; v != nil {
+					onDemandOverlayProbingState["enabled"] = v
+				}
+				if v := onDemandOverlayProbingJson["probe-when-idle"]; v != nil {
+					onDemandOverlayProbingState["probe_when_idle"] = v
+				}
+				if v := onDemandOverlayProbingJson["idle-probing-interval"]; v != nil {
+					onDemandOverlayProbingState["idle_probing_interval"] = v
+				}
+				if v := onDemandOverlayProbingJson["consider-as-idle-after"]; v != nil {
+					onDemandOverlayProbingState["consider_as_idle_after"] = v
+				}
+				overlayProbingSettingsState["on_demand_overlay_probing"] = []interface{}{onDemandOverlayProbingState}
+			}
+			sdwanSettingsState["overlay_probing_settings"] = []interface{}{overlayProbingSettingsState}
+		}
+		if v := sdwanSettingsJson["additional-data"]; v != nil {
+			var additionalDataState []interface{}
+			for _, item := range v.([]interface{}) {
+				itemJson := item.(map[string]interface{})
+				itemState := make(map[string]interface{})
+				if v := itemJson["key"]; v != nil {
+					itemState["key"] = v
+				}
+				if v := itemJson["value"]; v != nil {
+					itemState["value"] = v
+				}
+				additionalDataState = append(additionalDataState, itemState)
+			}
+			sdwanSettingsState["additional_data"] = additionalDataState
+		}
+		_ = d.Set("sdwan_settings", []interface{}{sdwanSettingsState})
+	} else {
+		_ = d.Set("sdwan_settings", nil)
+	}
 	if v := gateway["enable-https-inspection"]; v != nil {
 		_ = d.Set("enable_https_inspection", v)
 	}
@@ -5871,6 +6267,65 @@ func readManagementSimpleGateway(d *schema.ResourceData, m interface{}) error {
 				}
 				if v, _ := interfaceJson["dynamic-ip"]; v != nil {
 					interfaceState["dynamic_ip"] = v
+				}
+				if v := interfaceJson["network-access-settings"]; v != nil {
+					networkAccessSettingsJson := v.(map[string]interface{})
+					networkAccessSettingsState := make(map[string]interface{})
+					if v := networkAccessSettingsJson["assigned-circuits"]; v != nil {
+						var assignedCircuitsState []interface{}
+						for _, item := range v.([]interface{}) {
+							assignedCircuitsState = append(assignedCircuitsState, item.(map[string]interface{})["name"])
+						}
+						networkAccessSettingsState["assigned_circuits"] = assignedCircuitsState
+					}
+					if v := networkAccessSettingsJson["static-nat-ipv4-address"]; v != nil {
+						networkAccessSettingsState["static_nat_ipv4_address"] = v
+					}
+					if v := networkAccessSettingsJson["static-nat-ipv6-address"]; v != nil {
+						networkAccessSettingsState["static_nat_ipv6_address"] = v
+					}
+					if v := networkAccessSettingsJson["next-hop-mode"]; v != nil {
+						networkAccessSettingsState["next_hop_mode"] = v
+					}
+					if v := networkAccessSettingsJson["custom-next-hop-ipv4-address"]; v != nil {
+						networkAccessSettingsState["custom_next_hop_ipv4_address"] = v
+					}
+					if v := networkAccessSettingsJson["next-hop-mode-ipv6"]; v != nil {
+						networkAccessSettingsState["next_hop_mode_ipv6"] = v
+					}
+					if v := networkAccessSettingsJson["custom-next-hop-ipv6-address"]; v != nil {
+						networkAccessSettingsState["custom_next_hop_ipv6_address"] = v
+					}
+					interfaceState["network_access_settings"] = []interface{}{networkAccessSettingsState}
+				}
+				if v := interfaceJson["sdwan-interface-settings"]; v != nil {
+					sdwanInterfaceSettingsJson := v.(map[string]interface{})
+					sdwanInterfaceSettingsState := make(map[string]interface{})
+					if v := sdwanInterfaceSettingsJson["download-bandwidth"]; v != nil {
+						sdwanInterfaceSettingsState["download_bandwidth"] = v
+					}
+					if v := sdwanInterfaceSettingsJson["enable-download-bandwidth"]; v != nil {
+						sdwanInterfaceSettingsState["enable_download_bandwidth"] = v
+					}
+					if v := sdwanInterfaceSettingsJson["enable-qos-download"]; v != nil {
+						sdwanInterfaceSettingsState["enable_qos_download"] = v
+					}
+					if v := sdwanInterfaceSettingsJson["enable-qos-upload"]; v != nil {
+						sdwanInterfaceSettingsState["enable_qos_upload"] = v
+					}
+					if v := sdwanInterfaceSettingsJson["enable-symmetric-return"]; v != nil {
+						sdwanInterfaceSettingsState["enable_symmetric_return"] = v
+					}
+					if v := sdwanInterfaceSettingsJson["enable-upload-bandwidth"]; v != nil {
+						sdwanInterfaceSettingsState["enable_upload_bandwidth"] = v
+					}
+					if v := sdwanInterfaceSettingsJson["upload-bandwidth"]; v != nil {
+						sdwanInterfaceSettingsState["upload_bandwidth"] = v
+					}
+					if v := sdwanInterfaceSettingsJson["wan-link"]; v != nil {
+						sdwanInterfaceSettingsState["wan_link"] = v.(map[string]interface{})["name"]
+					}
+					interfaceState["sdwan_interface_settings"] = []interface{}{sdwanInterfaceSettingsState}
 				}
 				interfacesListState = append(interfacesListState, interfaceState)
 			}
@@ -6952,6 +7407,64 @@ func updateManagementSimpleGateway(d *schema.ResourceData, m interface{}) error 
 		}
 	}
 
+	if d.HasChange("enable_sdwan") {
+		if v, ok := d.GetOkExists("enable_sdwan"); ok {
+			gateway["enable-sdwan"] = v.(bool)
+		}
+	}
+	if d.HasChange("sdwan_settings") {
+		if _, ok := d.GetOk("sdwan_settings"); ok {
+			sdwanSettingsPayload := make(map[string]interface{})
+			if _, ok := d.GetOk("sdwan_settings.0.dns_proxy_settings"); ok {
+				dnsProxySettingsPayload := make(map[string]interface{})
+				if v, ok := d.GetOk("sdwan_settings.0.dns_proxy_settings.0.dns_ttl"); ok {
+					dnsProxySettingsPayload["dns-ttl"] = v.(int)
+				}
+				if v, ok := d.GetOkExists("sdwan_settings.0.dns_proxy_settings.0.enabled"); ok {
+					dnsProxySettingsPayload["enabled"] = v.(bool)
+				}
+				sdwanSettingsPayload["dns-proxy-settings"] = dnsProxySettingsPayload
+			}
+			if _, ok := d.GetOk("sdwan_settings.0.overlay_probing_settings"); ok {
+				overlayProbingSettingsPayload := make(map[string]interface{})
+				if v, ok := d.GetOkExists("sdwan_settings.0.overlay_probing_settings.0.passive_overlay_probing"); ok {
+					overlayProbingSettingsPayload["passive-overlay-probing"] = v.(bool)
+				}
+				if _, ok := d.GetOk("sdwan_settings.0.overlay_probing_settings.0.on_demand_overlay_probing"); ok {
+					onDemandOverlayProbingPayload := make(map[string]interface{})
+					if v, ok := d.GetOkExists("sdwan_settings.0.overlay_probing_settings.0.on_demand_overlay_probing.0.enabled"); ok {
+						onDemandOverlayProbingPayload["enabled"] = v.(bool)
+					}
+					if v, ok := d.GetOkExists("sdwan_settings.0.overlay_probing_settings.0.on_demand_overlay_probing.0.probe_when_idle"); ok {
+						onDemandOverlayProbingPayload["probe-when-idle"] = v.(bool)
+					}
+					if v, ok := d.GetOk("sdwan_settings.0.overlay_probing_settings.0.on_demand_overlay_probing.0.idle_probing_interval"); ok {
+						onDemandOverlayProbingPayload["idle-probing-interval"] = v.(int)
+					}
+					if v, ok := d.GetOk("sdwan_settings.0.overlay_probing_settings.0.on_demand_overlay_probing.0.consider_as_idle_after"); ok {
+						onDemandOverlayProbingPayload["consider-as-idle-after"] = v.(int)
+					}
+					overlayProbingSettingsPayload["on-demand-overlay-probing"] = onDemandOverlayProbingPayload
+				}
+				sdwanSettingsPayload["overlay-probing-settings"] = overlayProbingSettingsPayload
+			}
+			if v, ok := d.GetOk("sdwan_settings.0.additional_data"); ok {
+				var additionalDataPayload []map[string]interface{}
+				for idx := range v.([]interface{}) {
+					item := make(map[string]interface{})
+					if v, ok := d.GetOk("sdwan_settings.0.additional_data." + strconv.Itoa(idx) + ".key"); ok {
+						item["key"] = v.(string)
+					}
+					if v, ok := d.GetOk("sdwan_settings.0.additional_data." + strconv.Itoa(idx) + ".value"); ok {
+						item["value"] = v.(string)
+					}
+					additionalDataPayload = append(additionalDataPayload, item)
+				}
+				sdwanSettingsPayload["additional-data"] = additionalDataPayload
+			}
+			gateway["sdwan-settings"] = sdwanSettingsPayload
+		}
+	}
 	if d.HasChange("enable_https_inspection") {
 		if v, ok := d.GetOkExists("enable_https_inspection"); ok {
 			gateway["enable-https-inspection"] = v.(bool)
@@ -7750,6 +8263,59 @@ func updateManagementSimpleGateway(d *schema.ResourceData, m interface{}) error 
 				}
 				if v, ok := d.GetOkExists("interfaces." + strconv.Itoa(i) + ".dynamic_ip"); ok {
 					interfacePayload["dynamic-ip"] = v.(bool)
+				}
+				if _, ok := d.GetOk("interfaces." + strconv.Itoa(i) + ".network_access_settings"); ok {
+					networkAccessSettingsPayload := make(map[string]interface{})
+					if v, ok := d.GetOk("interfaces." + strconv.Itoa(i) + ".network_access_settings.0.assigned_circuits"); ok {
+						networkAccessSettingsPayload["assigned-circuits"] = v.(*schema.Set).List()
+					}
+					if v, ok := d.GetOk("interfaces." + strconv.Itoa(i) + ".network_access_settings.0.static_nat_ipv4_address"); ok {
+						networkAccessSettingsPayload["static-nat-ipv4-address"] = v.(string)
+					}
+					if v, ok := d.GetOk("interfaces." + strconv.Itoa(i) + ".network_access_settings.0.static_nat_ipv6_address"); ok {
+						networkAccessSettingsPayload["static-nat-ipv6-address"] = v.(string)
+					}
+					if v, ok := d.GetOk("interfaces." + strconv.Itoa(i) + ".network_access_settings.0.next_hop_mode"); ok {
+						networkAccessSettingsPayload["next-hop-mode"] = v.(string)
+					}
+					if v, ok := d.GetOk("interfaces." + strconv.Itoa(i) + ".network_access_settings.0.custom_next_hop_ipv4_address"); ok {
+						networkAccessSettingsPayload["custom-next-hop-ipv4-address"] = v.(string)
+					}
+					if v, ok := d.GetOk("interfaces." + strconv.Itoa(i) + ".network_access_settings.0.next_hop_mode_ipv6"); ok {
+						networkAccessSettingsPayload["next-hop-mode-ipv6"] = v.(string)
+					}
+					if v, ok := d.GetOk("interfaces." + strconv.Itoa(i) + ".network_access_settings.0.custom_next_hop_ipv6_address"); ok {
+						networkAccessSettingsPayload["custom-next-hop-ipv6-address"] = v.(string)
+					}
+					interfacePayload["network-access-settings"] = networkAccessSettingsPayload
+				}
+				if _, ok := d.GetOk("interfaces." + strconv.Itoa(i) + ".sdwan_interface_settings"); ok {
+					sdwanInterfaceSettingsPayload := make(map[string]interface{})
+					if v, ok := d.GetOk("interfaces." + strconv.Itoa(i) + ".sdwan_interface_settings.0.download_bandwidth"); ok {
+						sdwanInterfaceSettingsPayload["download-bandwidth"] = v.(int)
+					}
+					if v, ok := d.GetOkExists("interfaces." + strconv.Itoa(i) + ".sdwan_interface_settings.0.enable_download_bandwidth"); ok {
+						sdwanInterfaceSettingsPayload["enable-download-bandwidth"] = v.(bool)
+					}
+					if v, ok := d.GetOkExists("interfaces." + strconv.Itoa(i) + ".sdwan_interface_settings.0.enable_qos_download"); ok {
+						sdwanInterfaceSettingsPayload["enable-qos-download"] = v.(bool)
+					}
+					if v, ok := d.GetOkExists("interfaces." + strconv.Itoa(i) + ".sdwan_interface_settings.0.enable_qos_upload"); ok {
+						sdwanInterfaceSettingsPayload["enable-qos-upload"] = v.(bool)
+					}
+					if v, ok := d.GetOkExists("interfaces." + strconv.Itoa(i) + ".sdwan_interface_settings.0.enable_symmetric_return"); ok {
+						sdwanInterfaceSettingsPayload["enable-symmetric-return"] = v.(bool)
+					}
+					if v, ok := d.GetOkExists("interfaces." + strconv.Itoa(i) + ".sdwan_interface_settings.0.enable_upload_bandwidth"); ok {
+						sdwanInterfaceSettingsPayload["enable-upload-bandwidth"] = v.(bool)
+					}
+					if v, ok := d.GetOk("interfaces." + strconv.Itoa(i) + ".sdwan_interface_settings.0.upload_bandwidth"); ok {
+						sdwanInterfaceSettingsPayload["upload-bandwidth"] = v.(int)
+					}
+					if v, ok := d.GetOk("interfaces." + strconv.Itoa(i) + ".sdwan_interface_settings.0.wan_link"); ok {
+						sdwanInterfaceSettingsPayload["wan-link"] = v.(string)
+					}
+					interfacePayload["sdwan-interface-settings"] = sdwanInterfaceSettingsPayload
 				}
 				interfacesPayload = append(interfacesPayload, interfacePayload)
 			}
