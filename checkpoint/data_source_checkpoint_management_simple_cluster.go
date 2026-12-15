@@ -107,6 +107,101 @@ func dataSourceManagementSimpleCluster() *schema.Resource {
 					},
 				},
 			},
+			"enable_sdwan": {
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: "SD-WAN blade enabled.",
+			},
+			"sdwan_settings": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Description: "SD-WAN Settings.",
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"dns_proxy_settings": {
+							Type:        schema.TypeList,
+							Computed:    true,
+							Description: "DNS Proxy settings.",
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"dns_ttl": {
+										Type:        schema.TypeInt,
+										Computed:    true,
+										Description: "DNS TTL (seconds).",
+									},
+									"enabled": {
+										Type:        schema.TypeBool,
+										Computed:    true,
+										Description: "Enable DNS Proxy.",
+									},
+								},
+							},
+						},
+						"overlay_probing_settings": {
+							Type:        schema.TypeList,
+							Computed:    true,
+							Description: "SD-WAN Overlay Probing Settings.",
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"passive_overlay_probing": {
+										Type:        schema.TypeBool,
+										Computed:    true,
+										Description: "Enables or disables passive probing for overlay tunnels. Monitors actual traffic passing through the tunnel to measure packet loss, latency and jitter.",
+									},
+									"on_demand_overlay_probing": {
+										Type:        schema.TypeList,
+										Computed:    true,
+										Description: "On-demand overlay probing settings for overlay tunnels.",
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"enabled": {
+													Type:        schema.TypeBool,
+													Computed:    true,
+													Description: "Enables or disables probing on demand for overlay tunnels.",
+												},
+												"probe_when_idle": {
+													Type:        schema.TypeBool,
+													Computed:    true,
+													Description: "Determines whether probes should continue to be sent for idle tunnels.",
+												},
+												"idle_probing_interval": {
+													Type:        schema.TypeInt,
+													Computed:    true,
+													Description: "Defines how often (in seconds) to collect performance metrics for tunnels without traffic. Valid values 180-3600.",
+												},
+												"consider_as_idle_after": {
+													Type:        schema.TypeInt,
+													Computed:    true,
+													Description: "Specifies the number of seconds the tunnel has no actual traffic before it is considered idle. Valid values 40-3600.",
+												},
+											},
+										},
+									},
+								},
+							},
+						},
+						"additional_data": {
+							Type:        schema.TypeList,
+							Computed:    true,
+							Description: "Additional data as key-value pairs.",
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"key": {
+										Type:        schema.TypeString,
+										Computed:    true,
+										Description: "Key name for the additional data item.",
+									},
+									"value": {
+										Type:        schema.TypeString,
+										Computed:    true,
+										Description: "Value for the additional data item.",
+									},
+								},
+							},
+						},
+					},
+				},
+			},
 			"enable_https_inspection": {
 				Type:        schema.TypeBool,
 				Computed:    true,
@@ -1550,6 +1645,102 @@ func dataSourceManagementSimpleCluster() *schema.Resource {
 							Computed:    true,
 							Description: "IPv4 network mask length.",
 						},
+						"network_access_settings": {
+							Type:        schema.TypeList,
+							Computed:    true,
+							Description: "Advanced network configuration settings.",
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"assigned_circuits": {
+										Type:        schema.TypeSet,
+										Computed:    true,
+										Description: "List of assigned circuit objects identified by name or UID.",
+										Elem: &schema.Schema{
+											Type: schema.TypeString,
+										},
+									},
+									"static_nat_ipv4_address": {
+										Type:        schema.TypeString,
+										Computed:    true,
+										Description: "Static NAT IPv4 address.",
+									},
+									"static_nat_ipv6_address": {
+										Type:        schema.TypeString,
+										Computed:    true,
+										Description: "Static NAT IPv6 address.",
+									},
+									"next_hop_mode": {
+										Type:        schema.TypeString,
+										Computed:    true,
+										Description: "Next hop selection method for IPv4 traffic. When set to 'custom' custom_next_hop_ipv4_address must be specified.",
+									},
+									"custom_next_hop_ipv4_address": {
+										Type:        schema.TypeString,
+										Computed:    true,
+										Description: "Custom next hop IPv4 address. Available only when next_hop_mode is 'custom'.",
+									},
+									"next_hop_mode_ipv6": {
+										Type:        schema.TypeString,
+										Computed:    true,
+										Description: "Next hop selection method for IPv6 traffic. When set to 'custom' custom_next_hop_ipv6_address must be specified.",
+									},
+									"custom_next_hop_ipv6_address": {
+										Type:        schema.TypeString,
+										Computed:    true,
+										Description: "Custom next hop IPv6 address. Available only when next_hop_mode_ipv6 is 'custom'.",
+									},
+								},
+							},
+						},
+						"sdwan_interface_settings": {
+							Type:        schema.TypeList,
+							Computed:    true,
+							Description: "SD-WAN interface configuration settings.",
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"download_bandwidth": {
+										Type:        schema.TypeInt,
+										Computed:    true,
+										Description: "Download bandwidth in Mbps.",
+									},
+									"enable_download_bandwidth": {
+										Type:        schema.TypeBool,
+										Computed:    true,
+										Description: "Enable download bandwidth limit.",
+									},
+									"enable_qos_download": {
+										Type:        schema.TypeBool,
+										Computed:    true,
+										Description: "Enable QoS for download traffic.",
+									},
+									"enable_qos_upload": {
+										Type:        schema.TypeBool,
+										Computed:    true,
+										Description: "Enable QoS for upload traffic.",
+									},
+									"enable_symmetric_return": {
+										Type:        schema.TypeBool,
+										Computed:    true,
+										Description: "Enable symmetric return routing.",
+									},
+									"enable_upload_bandwidth": {
+										Type:        schema.TypeBool,
+										Computed:    true,
+										Description: "Enable upload bandwidth limit.",
+									},
+									"upload_bandwidth": {
+										Type:        schema.TypeInt,
+										Computed:    true,
+										Description: "Upload bandwidth in Mbps.",
+									},
+									"wan_link": {
+										Type:        schema.TypeString,
+										Computed:    true,
+										Description: "WAN link object identified by name or UID.",
+									},
+								},
+							},
+						},
 						"ipv6_mask_length": {
 							Type:        schema.TypeString,
 							Computed:    true,
@@ -1716,6 +1907,40 @@ func dataSourceManagementSimpleCluster() *schema.Resource {
 										Type:        schema.TypeString,
 										Computed:    true,
 										Description: "IPv4 network mask length.",
+									},
+									"member_override_network_access_settings": {
+										Type:        schema.TypeBool,
+										Computed:    true,
+										Description: "Enable cluster member to override advanced network configuration settings.",
+									},
+									"override_network_access_settings": {
+										Type:        schema.TypeList,
+										Computed:    true,
+										Description: "Override advanced network configuration settings.",
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"next_hop_mode": {
+													Type:        schema.TypeString,
+													Computed:    true,
+													Description: "Next hop selection method for IPv4 traffic. When set to 'custom' custom_next_hop_ipv4_address must be specified.",
+												},
+												"custom_next_hop_ipv4_address": {
+													Type:        schema.TypeString,
+													Computed:    true,
+													Description: "Custom next hop IPv4 address. Available only when next_hop_mode is 'custom'.",
+												},
+												"next_hop_mode_ipv6": {
+													Type:        schema.TypeString,
+													Computed:    true,
+													Description: "Next hop selection method for IPv6 traffic. When set to 'custom' custom_next_hop_ipv6_address must be specified.",
+												},
+												"custom_next_hop_ipv6_address": {
+													Type:        schema.TypeString,
+													Computed:    true,
+													Description: "Custom next hop IPv6 address. Available only when next_hop_mode_ipv6 is 'custom'.",
+												},
+											},
+										},
 									},
 									"ipv6_mask_length": {
 										Type:        schema.TypeString,
@@ -2520,6 +2745,25 @@ func dataSourceManagementSimpleCluster() *schema.Resource {
 													Type:        schema.TypeString,
 													Computed:    true,
 													Description: "Manual Network. Identified by name or UID. Must be set when \"allocate-method\" was selected to be \"manual\".",
+												},
+												"manual_network_for_members": {
+													Type:        schema.TypeList,
+													Computed:    true,
+													Description: "Manual network per cluster member.",
+													Elem: &schema.Resource{
+														Schema: map[string]*schema.Schema{
+															"member": {
+																Type:        schema.TypeString,
+																Computed:    true,
+																Description: "Cluster member.",
+															},
+															"network": {
+																Type:        schema.TypeString,
+																Computed:    true,
+																Description: "Network object for this member's Office Mode IP pool.",
+															},
+														},
+													},
 												},
 												"dhcp_server": {
 													Type:        schema.TypeString,
@@ -3464,6 +3708,69 @@ func dataSourceManagementSimpleClusterRead(d *schema.ResourceData, m interface{}
 		_ = d.Set("advanced_settings", nil)
 	}
 
+	if v := cluster["enable-sdwan"]; v != nil {
+		_ = d.Set("enable_sdwan", v)
+	} else {
+		_ = d.Set("enable_sdwan", nil)
+	}
+	if v := cluster["sdwan-settings"]; v != nil {
+		sdwanSettingsJson := v.(map[string]interface{})
+		sdwanSettingsState := make(map[string]interface{})
+		if v := sdwanSettingsJson["dns-proxy-settings"]; v != nil {
+			dnsProxySettingsJson := v.(map[string]interface{})
+			dnsProxySettingsState := make(map[string]interface{})
+			if v := dnsProxySettingsJson["dns-ttl"]; v != nil {
+				dnsProxySettingsState["dns_ttl"] = v
+			}
+			if v := dnsProxySettingsJson["enabled"]; v != nil {
+				dnsProxySettingsState["enabled"] = v
+			}
+			sdwanSettingsState["dns_proxy_settings"] = []interface{}{dnsProxySettingsState}
+		}
+		if v := sdwanSettingsJson["overlay-probing-settings"]; v != nil {
+			overlayProbingSettingsJson := v.(map[string]interface{})
+			overlayProbingSettingsState := make(map[string]interface{})
+			if v := overlayProbingSettingsJson["passive-overlay-probing"]; v != nil {
+				overlayProbingSettingsState["passive_overlay_probing"] = v
+			}
+			if v := overlayProbingSettingsJson["on-demand-overlay-probing"]; v != nil {
+				onDemandOverlayProbingJson := v.(map[string]interface{})
+				onDemandOverlayProbingState := make(map[string]interface{})
+				if v := onDemandOverlayProbingJson["enabled"]; v != nil {
+					onDemandOverlayProbingState["enabled"] = v
+				}
+				if v := onDemandOverlayProbingJson["probe-when-idle"]; v != nil {
+					onDemandOverlayProbingState["probe_when_idle"] = v
+				}
+				if v := onDemandOverlayProbingJson["idle-probing-interval"]; v != nil {
+					onDemandOverlayProbingState["idle_probing_interval"] = v
+				}
+				if v := onDemandOverlayProbingJson["consider-as-idle-after"]; v != nil {
+					onDemandOverlayProbingState["consider_as_idle_after"] = v
+				}
+				overlayProbingSettingsState["on_demand_overlay_probing"] = []interface{}{onDemandOverlayProbingState}
+			}
+			sdwanSettingsState["overlay_probing_settings"] = []interface{}{overlayProbingSettingsState}
+		}
+		if v := sdwanSettingsJson["additional-data"]; v != nil {
+			var additionalDataState []interface{}
+			for _, item := range v.([]interface{}) {
+				itemJson := item.(map[string]interface{})
+				itemState := make(map[string]interface{})
+				if v := itemJson["key"]; v != nil {
+					itemState["key"] = v
+				}
+				if v := itemJson["value"]; v != nil {
+					itemState["value"] = v
+				}
+				additionalDataState = append(additionalDataState, itemState)
+			}
+			sdwanSettingsState["additional_data"] = additionalDataState
+		}
+		_ = d.Set("sdwan_settings", []interface{}{sdwanSettingsState})
+	} else {
+		_ = d.Set("sdwan_settings", nil)
+	}
 	if v := cluster["enable-https-inspection"]; v != nil {
 		_ = d.Set("enable_https_inspection", v)
 	}
@@ -4380,6 +4687,65 @@ func dataSourceManagementSimpleClusterRead(d *schema.ResourceData, m interface{}
 				if v, _ := interfaceJson["comments"]; v != nil {
 					interfaceState["comments"] = v
 				}
+				if v := interfaceJson["network-access-settings"]; v != nil {
+					networkAccessSettingsJson := v.(map[string]interface{})
+					networkAccessSettingsState := make(map[string]interface{})
+					if v := networkAccessSettingsJson["assigned-circuits"]; v != nil {
+						var assignedCircuitsState []interface{}
+						for _, item := range v.([]interface{}) {
+							assignedCircuitsState = append(assignedCircuitsState, item.(map[string]interface{})["name"])
+						}
+						networkAccessSettingsState["assigned_circuits"] = assignedCircuitsState
+					}
+					if v := networkAccessSettingsJson["static-nat-ipv4-address"]; v != nil {
+						networkAccessSettingsState["static_nat_ipv4_address"] = v
+					}
+					if v := networkAccessSettingsJson["static-nat-ipv6-address"]; v != nil {
+						networkAccessSettingsState["static_nat_ipv6_address"] = v
+					}
+					if v := networkAccessSettingsJson["next-hop-mode"]; v != nil {
+						networkAccessSettingsState["next_hop_mode"] = v
+					}
+					if v := networkAccessSettingsJson["custom-next-hop-ipv4-address"]; v != nil {
+						networkAccessSettingsState["custom_next_hop_ipv4_address"] = v
+					}
+					if v := networkAccessSettingsJson["next-hop-mode-ipv6"]; v != nil {
+						networkAccessSettingsState["next_hop_mode_ipv6"] = v
+					}
+					if v := networkAccessSettingsJson["custom-next-hop-ipv6-address"]; v != nil {
+						networkAccessSettingsState["custom_next_hop_ipv6_address"] = v
+					}
+					interfaceState["network_access_settings"] = []interface{}{networkAccessSettingsState}
+				}
+				if v := interfaceJson["sdwan-interface-settings"]; v != nil {
+					sdwanInterfaceSettingsJson := v.(map[string]interface{})
+					sdwanInterfaceSettingsState := make(map[string]interface{})
+					if v := sdwanInterfaceSettingsJson["download-bandwidth"]; v != nil {
+						sdwanInterfaceSettingsState["download_bandwidth"] = v
+					}
+					if v := sdwanInterfaceSettingsJson["enable-download-bandwidth"]; v != nil {
+						sdwanInterfaceSettingsState["enable_download_bandwidth"] = v
+					}
+					if v := sdwanInterfaceSettingsJson["enable-qos-download"]; v != nil {
+						sdwanInterfaceSettingsState["enable_qos_download"] = v
+					}
+					if v := sdwanInterfaceSettingsJson["enable-qos-upload"]; v != nil {
+						sdwanInterfaceSettingsState["enable_qos_upload"] = v
+					}
+					if v := sdwanInterfaceSettingsJson["enable-symmetric-return"]; v != nil {
+						sdwanInterfaceSettingsState["enable_symmetric_return"] = v
+					}
+					if v := sdwanInterfaceSettingsJson["enable-upload-bandwidth"]; v != nil {
+						sdwanInterfaceSettingsState["enable_upload_bandwidth"] = v
+					}
+					if v := sdwanInterfaceSettingsJson["upload-bandwidth"]; v != nil {
+						sdwanInterfaceSettingsState["upload_bandwidth"] = v
+					}
+					if v := sdwanInterfaceSettingsJson["wan-link"]; v != nil {
+						sdwanInterfaceSettingsState["wan_link"] = v.(map[string]interface{})["name"]
+					}
+					interfaceState["sdwan_interface_settings"] = []interface{}{sdwanInterfaceSettingsState}
+				}
 				interfacesListState = append(interfacesListState, interfaceState)
 			}
 			_ = d.Set("interfaces", interfacesListState)
@@ -4430,6 +4796,26 @@ func dataSourceManagementSimpleClusterRead(d *schema.ResourceData, m interface{}
 							}
 							if v, _ := memberInterfaceJson["ipv6-network-mask"]; v != nil {
 								memberInterfaceState["ipv6_network_mask"] = v
+							}
+							if v := memberInterfaceJson["member-override-network-access-settings"]; v != nil {
+								memberInterfaceState["member_override_network_access_settings"] = v
+							}
+							if v := memberInterfaceJson["override-network-access-settings"]; v != nil {
+								overrideNetworkAccessSettingsJson := v.(map[string]interface{})
+								overrideNetworkAccessSettingsState := make(map[string]interface{})
+								if v := overrideNetworkAccessSettingsJson["next-hop-mode"]; v != nil {
+									overrideNetworkAccessSettingsState["next_hop_mode"] = v
+								}
+								if v := overrideNetworkAccessSettingsJson["custom-next-hop-ipv4-address"]; v != nil {
+									overrideNetworkAccessSettingsState["custom_next_hop_ipv4_address"] = v
+								}
+								if v := overrideNetworkAccessSettingsJson["next-hop-mode-ipv6"]; v != nil {
+									overrideNetworkAccessSettingsState["next_hop_mode_ipv6"] = v
+								}
+								if v := overrideNetworkAccessSettingsJson["custom-next-hop-ipv6-address"]; v != nil {
+									overrideNetworkAccessSettingsState["custom_next_hop_ipv6_address"] = v
+								}
+								memberInterfaceState["override_network_access_settings"] = []interface{}{overrideNetworkAccessSettingsState}
 							}
 							memberInterfacesState = append(memberInterfacesState, memberInterfaceState)
 						}
@@ -5020,6 +5406,21 @@ func dataSourceManagementSimpleClusterRead(d *schema.ResourceData, m interface{}
 				}
 				if v := allocateIpAddressFromJson["manual-network"]; v != nil {
 					allocateIpAddressFromState["manual_network"] = v.(map[string]interface{})["name"]
+				}
+				if v := allocateIpAddressFromJson["manual-network-for-members"]; v != nil {
+					var manualNetworkForMembersState []interface{}
+					for _, item := range v.([]interface{}) {
+						itemJson := item.(map[string]interface{})
+						itemState := make(map[string]interface{})
+						if v := itemJson["member"]; v != nil {
+							itemState["member"] = v.(map[string]interface{})["name"]
+						}
+						if v := itemJson["network"]; v != nil {
+							itemState["network"] = v.(map[string]interface{})["name"]
+						}
+						manualNetworkForMembersState = append(manualNetworkForMembersState, itemState)
+					}
+					allocateIpAddressFromState["manual_network_for_members"] = manualNetworkForMembersState
 				}
 				if v := allocateIpAddressFromJson["dhcp-server"]; v != nil {
 					allocateIpAddressFromState["dhcp_server"] = v.(map[string]interface{})["name"]

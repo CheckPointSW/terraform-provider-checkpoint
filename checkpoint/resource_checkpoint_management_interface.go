@@ -125,6 +125,41 @@ func resourceManagementInterface() *schema.Resource {
 							Optional:    true,
 							Description: "IPv6 network mask length.",
 						},
+						"member_override_network_access_settings": {
+							Type:        schema.TypeBool,
+							Optional:    true,
+							Description: "Enable cluster member to override advanced network configuration settings.",
+						},
+						"override_network_access_settings": {
+							Type:        schema.TypeList,
+							Optional:    true,
+							Description: "Override advanced network configuration settings.",
+							MaxItems:    1,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"next_hop_mode": {
+										Type:        schema.TypeString,
+										Optional:    true,
+										Description: "Next hop selection method for IPv4 traffic. When set to 'custom' custom_next_hop_ipv4_address must be specified.",
+									},
+									"custom_next_hop_ipv4_address": {
+										Type:        schema.TypeString,
+										Optional:    true,
+										Description: "Custom next hop IPv4 address. Available only when next_hop_mode is 'custom'.",
+									},
+									"next_hop_mode_ipv6": {
+										Type:        schema.TypeString,
+										Optional:    true,
+										Description: "Next hop selection method for IPv6 traffic. When set to 'custom' custom_next_hop_ipv6_address must be specified.",
+									},
+									"custom_next_hop_ipv6_address": {
+										Type:        schema.TypeString,
+										Optional:    true,
+										Description: "Custom next hop IPv6 address. Available only when next_hop_mode_ipv6 is 'custom'.",
+									},
+								},
+							},
+						},
 						"tags": {
 							Type:        schema.TypeSet,
 							Optional:    true,
@@ -143,6 +178,105 @@ func resourceManagementInterface() *schema.Resource {
 							Type:        schema.TypeString,
 							Optional:    true,
 							Description: "Comments string.",
+						},
+					},
+				},
+			},
+			"network_access_settings": {
+				Type:        schema.TypeList,
+				Optional:    true,
+				Description: "Advanced network configuration settings.",
+				MaxItems:    1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"assigned_circuits": {
+							Type:        schema.TypeSet,
+							Optional:    true,
+							Description: "List of assigned circuit objects identified by name or UID.",
+							Elem: &schema.Schema{
+								Type: schema.TypeString,
+							},
+						},
+						"static_nat_ipv4_address": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: "Static NAT IPv4 address.",
+						},
+						"static_nat_ipv6_address": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: "Static NAT IPv6 address.",
+						},
+						"next_hop_mode": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: "Next hop selection method for IPv4 traffic. When set to 'custom' custom_next_hop_ipv4_address must be specified.",
+						},
+						"custom_next_hop_ipv4_address": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							Computed:    true,
+							Description: "Custom next hop IPv4 address. Available only when next_hop_mode is 'custom'.",
+						},
+						"next_hop_mode_ipv6": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: "Next hop selection method for IPv6 traffic. When set to 'custom' custom_next_hop_ipv6_address must be specified.",
+						},
+						"custom_next_hop_ipv6_address": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: "Custom next hop IPv6 address. Available only when next_hop_mode_ipv6 is 'custom'.",
+						},
+					},
+				},
+			},
+			"sdwan_interface_settings": {
+				Type:        schema.TypeList,
+				Optional:    true,
+				Description: "SD-WAN interface configuration settings.",
+				MaxItems:    1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"download_bandwidth": {
+							Type:        schema.TypeInt,
+							Optional:    true,
+							Description: "Download bandwidth in Mbps.",
+						},
+						"enable_download_bandwidth": {
+							Type:        schema.TypeBool,
+							Optional:    true,
+							Description: "Enable download bandwidth limit.",
+						},
+						"enable_qos_download": {
+							Type:        schema.TypeBool,
+							Optional:    true,
+							Description: "Enable QoS for download traffic.",
+						},
+						"enable_qos_upload": {
+							Type:        schema.TypeBool,
+							Optional:    true,
+							Description: "Enable QoS for upload traffic.",
+						},
+						"enable_symmetric_return": {
+							Type:        schema.TypeBool,
+							Optional:    true,
+							Description: "Enable symmetric return routing.",
+						},
+						"enable_upload_bandwidth": {
+							Type:        schema.TypeBool,
+							Optional:    true,
+							Description: "Enable upload bandwidth limit.",
+						},
+						"upload_bandwidth": {
+							Type:        schema.TypeInt,
+							Optional:    true,
+							Description: "Upload bandwidth in Mbps.",
+						},
+						"wan_link": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: "WAN link object identified by name or UID.",
 						},
 					},
 				},
@@ -468,12 +602,84 @@ func createManagementInterface(d *schema.ResourceData, m interface{}) error {
 				if v, ok := d.GetOk("cluster_members." + strconv.Itoa(i) + ".comments"); ok {
 					Payload["comments"] = v.(string)
 				}
+				if v, ok := d.GetOkExists("cluster_members." + strconv.Itoa(i) + ".member_override_network_access_settings"); ok {
+					Payload["member-override-network-access-settings"] = v.(bool)
+				}
+				if _, ok := d.GetOk("cluster_members." + strconv.Itoa(i) + ".override_network_access_settings"); ok {
+					overrideNetworkAccessSettingsPayload := make(map[string]interface{})
+					if v, ok := d.GetOk("cluster_members." + strconv.Itoa(i) + ".override_network_access_settings.0.next_hop_mode"); ok {
+						overrideNetworkAccessSettingsPayload["next-hop-mode"] = v.(string)
+					}
+					if v, ok := d.GetOk("cluster_members." + strconv.Itoa(i) + ".override_network_access_settings.0.custom_next_hop_ipv4_address"); ok {
+						overrideNetworkAccessSettingsPayload["custom-next-hop-ipv4-address"] = v.(string)
+					}
+					if v, ok := d.GetOk("cluster_members." + strconv.Itoa(i) + ".override_network_access_settings.0.next_hop_mode_ipv6"); ok {
+						overrideNetworkAccessSettingsPayload["next-hop-mode-ipv6"] = v.(string)
+					}
+					if v, ok := d.GetOk("cluster_members." + strconv.Itoa(i) + ".override_network_access_settings.0.custom_next_hop_ipv6_address"); ok {
+						overrideNetworkAccessSettingsPayload["custom-next-hop-ipv6-address"] = v.(string)
+					}
+					Payload["override-network-access-settings"] = overrideNetworkAccessSettingsPayload
+				}
 				clusterMembersPayload = append(clusterMembersPayload, Payload)
 			}
 			interfaceMap["cluster-members"] = clusterMembersPayload
 		}
 	}
 
+	if _, ok := d.GetOk("network_access_settings"); ok {
+		networkAccessSettingsPayload := make(map[string]interface{})
+		if v, ok := d.GetOk("network_access_settings.0.assigned_circuits"); ok {
+			networkAccessSettingsPayload["assigned-circuits"] = v.(*schema.Set).List()
+		}
+		if v, ok := d.GetOk("network_access_settings.0.static_nat_ipv4_address"); ok {
+			networkAccessSettingsPayload["static-nat-ipv4-address"] = v.(string)
+		}
+		if v, ok := d.GetOk("network_access_settings.0.static_nat_ipv6_address"); ok {
+			networkAccessSettingsPayload["static-nat-ipv6-address"] = v.(string)
+		}
+		if v, ok := d.GetOk("network_access_settings.0.next_hop_mode"); ok {
+			networkAccessSettingsPayload["next-hop-mode"] = v.(string)
+		}
+		if v, ok := d.GetOk("network_access_settings.0.custom_next_hop_ipv4_address"); ok {
+			networkAccessSettingsPayload["custom-next-hop-ipv4-address"] = v.(string)
+		}
+		if v, ok := d.GetOk("network_access_settings.0.next_hop_mode_ipv6"); ok {
+			networkAccessSettingsPayload["next-hop-mode-ipv6"] = v.(string)
+		}
+		if v, ok := d.GetOk("network_access_settings.0.custom_next_hop_ipv6_address"); ok {
+			networkAccessSettingsPayload["custom-next-hop-ipv6-address"] = v.(string)
+		}
+		interfaceMap["network-access-settings"] = networkAccessSettingsPayload
+	}
+	if _, ok := d.GetOk("sdwan_interface_settings"); ok {
+		sdwanInterfaceSettingsPayload := make(map[string]interface{})
+		if v, ok := d.GetOk("sdwan_interface_settings.0.download_bandwidth"); ok {
+			sdwanInterfaceSettingsPayload["download-bandwidth"] = v.(int)
+		}
+		if v, ok := d.GetOkExists("sdwan_interface_settings.0.enable_download_bandwidth"); ok {
+			sdwanInterfaceSettingsPayload["enable-download-bandwidth"] = v.(bool)
+		}
+		if v, ok := d.GetOkExists("sdwan_interface_settings.0.enable_qos_download"); ok {
+			sdwanInterfaceSettingsPayload["enable-qos-download"] = v.(bool)
+		}
+		if v, ok := d.GetOkExists("sdwan_interface_settings.0.enable_qos_upload"); ok {
+			sdwanInterfaceSettingsPayload["enable-qos-upload"] = v.(bool)
+		}
+		if v, ok := d.GetOkExists("sdwan_interface_settings.0.enable_symmetric_return"); ok {
+			sdwanInterfaceSettingsPayload["enable-symmetric-return"] = v.(bool)
+		}
+		if v, ok := d.GetOkExists("sdwan_interface_settings.0.enable_upload_bandwidth"); ok {
+			sdwanInterfaceSettingsPayload["enable-upload-bandwidth"] = v.(bool)
+		}
+		if v, ok := d.GetOk("sdwan_interface_settings.0.upload_bandwidth"); ok {
+			sdwanInterfaceSettingsPayload["upload-bandwidth"] = v.(int)
+		}
+		if v, ok := d.GetOk("sdwan_interface_settings.0.wan_link"); ok {
+			sdwanInterfaceSettingsPayload["wan-link"] = v.(string)
+		}
+		interfaceMap["sdwan-interface-settings"] = sdwanInterfaceSettingsPayload
+	}
 	if v, ok := d.GetOk("cluster_network_type"); ok {
 		interfaceMap["cluster-network-type"] = v.(string)
 	}
@@ -698,6 +904,26 @@ func readManagementInterface(d *schema.ResourceData, m interface{}) error {
 					if v, _ := clusterMembersMap["ipv6-mask-length"]; v != nil {
 						clusterMembersMapToAdd["ipv6_mask_length"] = v
 					}
+					if v := clusterMembersMap["member-override-network-access-settings"]; v != nil {
+						clusterMembersMapToAdd["member_override_network_access_settings"] = v
+					}
+					if v := clusterMembersMap["override-network-access-settings"]; v != nil {
+						overrideNetworkAccessSettingsJson := v.(map[string]interface{})
+						overrideNetworkAccessSettingsState := make(map[string]interface{})
+						if v := overrideNetworkAccessSettingsJson["next-hop-mode"]; v != nil {
+							overrideNetworkAccessSettingsState["next_hop_mode"] = v
+						}
+						if v := overrideNetworkAccessSettingsJson["custom-next-hop-ipv4-address"]; v != nil {
+							overrideNetworkAccessSettingsState["custom_next_hop_ipv4_address"] = v
+						}
+						if v := overrideNetworkAccessSettingsJson["next-hop-mode-ipv6"]; v != nil {
+							overrideNetworkAccessSettingsState["next_hop_mode_ipv6"] = v
+						}
+						if v := overrideNetworkAccessSettingsJson["custom-next-hop-ipv6-address"]; v != nil {
+							overrideNetworkAccessSettingsState["custom_next_hop_ipv6_address"] = v
+						}
+						clusterMembersMapToAdd["override_network_access_settings"] = []interface{}{overrideNetworkAccessSettingsState}
+					}
 					clusterMembersListToReturn = append(clusterMembersListToReturn, clusterMembersMapToAdd)
 				}
 				_ = d.Set("cluster_members", clusterMembersListToReturn)
@@ -705,6 +931,69 @@ func readManagementInterface(d *schema.ResourceData, m interface{}) error {
 		}
 	}
 
+	if v := interfaceMap["network-access-settings"]; v != nil {
+		networkAccessSettingsJson := v.(map[string]interface{})
+		networkAccessSettingsState := make(map[string]interface{})
+		if v := networkAccessSettingsJson["assigned-circuits"]; v != nil {
+			var assignedCircuitsState []interface{}
+			for _, item := range v.([]interface{}) {
+				assignedCircuitsState = append(assignedCircuitsState, item.(map[string]interface{})["name"])
+			}
+			networkAccessSettingsState["assigned_circuits"] = assignedCircuitsState
+		}
+		if v := networkAccessSettingsJson["static-nat-ipv4-address"]; v != nil {
+			networkAccessSettingsState["static_nat_ipv4_address"] = v
+		}
+		if v := networkAccessSettingsJson["static-nat-ipv6-address"]; v != nil {
+			networkAccessSettingsState["static_nat_ipv6_address"] = v
+		}
+		if v := networkAccessSettingsJson["next-hop-mode"]; v != nil {
+			networkAccessSettingsState["next_hop_mode"] = v
+		}
+		if v := networkAccessSettingsJson["custom-next-hop-ipv4-address"]; v != nil {
+			networkAccessSettingsState["custom_next_hop_ipv4_address"] = v
+		}
+		if v := networkAccessSettingsJson["next-hop-mode-ipv6"]; v != nil {
+			networkAccessSettingsState["next_hop_mode_ipv6"] = v
+		}
+		if v := networkAccessSettingsJson["custom-next-hop-ipv6-address"]; v != nil {
+			networkAccessSettingsState["custom_next_hop_ipv6_address"] = v
+		}
+		_ = d.Set("network_access_settings", []interface{}{networkAccessSettingsState})
+	} else {
+		_ = d.Set("network_access_settings", nil)
+	}
+	if v := interfaceMap["sdwan-interface-settings"]; v != nil {
+		sdwanInterfaceSettingsJson := v.(map[string]interface{})
+		sdwanInterfaceSettingsState := make(map[string]interface{})
+		if v := sdwanInterfaceSettingsJson["download-bandwidth"]; v != nil {
+			sdwanInterfaceSettingsState["download_bandwidth"] = v
+		}
+		if v := sdwanInterfaceSettingsJson["enable-download-bandwidth"]; v != nil {
+			sdwanInterfaceSettingsState["enable_download_bandwidth"] = v
+		}
+		if v := sdwanInterfaceSettingsJson["enable-qos-download"]; v != nil {
+			sdwanInterfaceSettingsState["enable_qos_download"] = v
+		}
+		if v := sdwanInterfaceSettingsJson["enable-qos-upload"]; v != nil {
+			sdwanInterfaceSettingsState["enable_qos_upload"] = v
+		}
+		if v := sdwanInterfaceSettingsJson["enable-symmetric-return"]; v != nil {
+			sdwanInterfaceSettingsState["enable_symmetric_return"] = v
+		}
+		if v := sdwanInterfaceSettingsJson["enable-upload-bandwidth"]; v != nil {
+			sdwanInterfaceSettingsState["enable_upload_bandwidth"] = v
+		}
+		if v := sdwanInterfaceSettingsJson["upload-bandwidth"]; v != nil {
+			sdwanInterfaceSettingsState["upload_bandwidth"] = v
+		}
+		if v := sdwanInterfaceSettingsJson["wan-link"]; v != nil {
+			sdwanInterfaceSettingsState["wan_link"] = v.(map[string]interface{})["name"]
+		}
+		_ = d.Set("sdwan_interface_settings", []interface{}{sdwanInterfaceSettingsState})
+	} else {
+		_ = d.Set("sdwan_interface_settings", nil)
+	}
 	if v := interfaceMap["cluster-network-type"]; v != nil {
 		_ = d.Set("cluster_network_type", v)
 	}
@@ -979,6 +1268,25 @@ func updateManagementInterface(d *schema.ResourceData, m interface{}) error {
 					Payload["comments"] = d.Get("cluster_members." + strconv.Itoa(i) + ".comments")
 				}
 
+				if v, ok := d.GetOkExists("cluster_members." + strconv.Itoa(i) + ".member_override_network_access_settings"); ok {
+					Payload["member-override-network-access-settings"] = v.(bool)
+				}
+				if _, ok := d.GetOk("cluster_members." + strconv.Itoa(i) + ".override_network_access_settings"); ok {
+					overrideNetworkAccessSettingsPayload := make(map[string]interface{})
+					if v, ok := d.GetOk("cluster_members." + strconv.Itoa(i) + ".override_network_access_settings.0.next_hop_mode"); ok {
+						overrideNetworkAccessSettingsPayload["next-hop-mode"] = v.(string)
+					}
+					if v, ok := d.GetOk("cluster_members." + strconv.Itoa(i) + ".override_network_access_settings.0.custom_next_hop_ipv4_address"); ok {
+						overrideNetworkAccessSettingsPayload["custom-next-hop-ipv4-address"] = v.(string)
+					}
+					if v, ok := d.GetOk("cluster_members." + strconv.Itoa(i) + ".override_network_access_settings.0.next_hop_mode_ipv6"); ok {
+						overrideNetworkAccessSettingsPayload["next-hop-mode-ipv6"] = v.(string)
+					}
+					if v, ok := d.GetOk("cluster_members." + strconv.Itoa(i) + ".override_network_access_settings.0.custom_next_hop_ipv6_address"); ok {
+						overrideNetworkAccessSettingsPayload["custom-next-hop-ipv6-address"] = v.(string)
+					}
+					Payload["override-network-access-settings"] = overrideNetworkAccessSettingsPayload
+				}
 				clusterMembersPayload = append(clusterMembersPayload, Payload)
 			}
 			interfaceMap["cluster-members"] = clusterMembersPayload
@@ -992,6 +1300,63 @@ func updateManagementInterface(d *schema.ResourceData, m interface{}) error {
 		}
 	}
 
+	if d.HasChange("network_access_settings") {
+		if _, ok := d.GetOk("network_access_settings"); ok {
+			networkAccessSettingsPayload := make(map[string]interface{})
+			if v, ok := d.GetOk("network_access_settings.0.assigned_circuits"); ok {
+				networkAccessSettingsPayload["assigned-circuits"] = v.(*schema.Set).List()
+			}
+			if v, ok := d.GetOk("network_access_settings.0.static_nat_ipv4_address"); ok {
+				networkAccessSettingsPayload["static-nat-ipv4-address"] = v.(string)
+			}
+			if v, ok := d.GetOk("network_access_settings.0.static_nat_ipv6_address"); ok {
+				networkAccessSettingsPayload["static-nat-ipv6-address"] = v.(string)
+			}
+			if v, ok := d.GetOk("network_access_settings.0.next_hop_mode"); ok {
+				networkAccessSettingsPayload["next-hop-mode"] = v.(string)
+			}
+			if v, ok := d.GetOk("network_access_settings.0.custom_next_hop_ipv4_address"); ok {
+				networkAccessSettingsPayload["custom-next-hop-ipv4-address"] = v.(string)
+			}
+			if v, ok := d.GetOk("network_access_settings.0.next_hop_mode_ipv6"); ok {
+				networkAccessSettingsPayload["next-hop-mode-ipv6"] = v.(string)
+			}
+			if v, ok := d.GetOk("network_access_settings.0.custom_next_hop_ipv6_address"); ok {
+				networkAccessSettingsPayload["custom-next-hop-ipv6-address"] = v.(string)
+			}
+			interfaceMap["network-access-settings"] = networkAccessSettingsPayload
+		}
+	}
+	if d.HasChange("sdwan_interface_settings") {
+		if _, ok := d.GetOk("sdwan_interface_settings"); ok {
+			sdwanInterfaceSettingsPayload := make(map[string]interface{})
+			if v, ok := d.GetOk("sdwan_interface_settings.0.download_bandwidth"); ok {
+				sdwanInterfaceSettingsPayload["download-bandwidth"] = v.(int)
+			}
+			if v, ok := d.GetOkExists("sdwan_interface_settings.0.enable_download_bandwidth"); ok {
+				sdwanInterfaceSettingsPayload["enable-download-bandwidth"] = v.(bool)
+			}
+			if v, ok := d.GetOkExists("sdwan_interface_settings.0.enable_qos_download"); ok {
+				sdwanInterfaceSettingsPayload["enable-qos-download"] = v.(bool)
+			}
+			if v, ok := d.GetOkExists("sdwan_interface_settings.0.enable_qos_upload"); ok {
+				sdwanInterfaceSettingsPayload["enable-qos-upload"] = v.(bool)
+			}
+			if v, ok := d.GetOkExists("sdwan_interface_settings.0.enable_symmetric_return"); ok {
+				sdwanInterfaceSettingsPayload["enable-symmetric-return"] = v.(bool)
+			}
+			if v, ok := d.GetOkExists("sdwan_interface_settings.0.enable_upload_bandwidth"); ok {
+				sdwanInterfaceSettingsPayload["enable-upload-bandwidth"] = v.(bool)
+			}
+			if v, ok := d.GetOk("sdwan_interface_settings.0.upload_bandwidth"); ok {
+				sdwanInterfaceSettingsPayload["upload-bandwidth"] = v.(int)
+			}
+			if v, ok := d.GetOk("sdwan_interface_settings.0.wan_link"); ok {
+				sdwanInterfaceSettingsPayload["wan-link"] = v.(string)
+			}
+			interfaceMap["sdwan-interface-settings"] = sdwanInterfaceSettingsPayload
+		}
+	}
 	if ok := d.HasChange("cluster_network_type"); ok {
 		interfaceMap["cluster-network-type"] = d.Get("cluster_network_type")
 	}

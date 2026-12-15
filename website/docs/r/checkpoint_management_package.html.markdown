@@ -41,6 +41,8 @@ The following arguments are supported:
 * `ignore_warnings` - (Optional) Apply changes ignoring warnings.
 * `ignore_errors` - (Optional) Apply changes ignoring errors. You won't be able to publish such a changes. If ignore-warnings flag was omitted - warnings will also be ignored.
 * `comments` - (Optional) Comments string.
+* `sd_wan` - (Computed) True - enables, False - disables SD-WAN policy, empty - nothing is changed.
+* `sd_wan_layer` - (Computed) SD-WAN policy layer.
 * `tags` - (Optional) Collection of tag identifiers.
 
 `https_inspection_layers` supports the following:

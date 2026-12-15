@@ -38,6 +38,8 @@ The following arguments are supported:
 * `cluster_mode` - (Optional) Cluster mode. 
 * `cluster_settings` - (Optional) ClusterXL and VRRP Settings.cluster_settings blocks are documented below.
 * `content_awareness` - (Optional) Content Awareness blade enabled. 
+* `enable_sdwan` - (Optional) SD-WAN blade enabled.
+* `sdwan_settings` - (Optional) SD-WAN Settings. sdwan_settings blocks are documented below.
 * `enable_https_inspection` - (Optional) Enable HTTPS Inspection after defining an outbound inspection certificate. <br>To define the outbound certificate use outbound inspection certificate API. 
 * `fetch_policy` - (Optional) Security management server(s) to fetch the policy from.fetch_policy blocks are documented below.
 * `firewall` - (Optional) Firewall blade enabled. 
@@ -184,6 +186,8 @@ Switch to higher priority Cluster Member (according-to-priority).
 * `ignore_warnings` - (Optional) Apply changes ignoring warnings. 
 * `ignore_errors` - (Optional) Apply changes ignoring errors. You won't be able to publish such a changes. If ignore-warnings flag was omitted - warnings will also be ignored. 
 * `dynamic_ip` - (Optional) The Topology of interface with Dynamic IP is set to Automatic - External.
+* `network_access_settings` - (Optional) Advanced network configuration settings. network_access_settings blocks are documented below.
+* `sdwan_interface_settings` - (Optional) SD-WAN interface configuration settings. sdwan_interface_settings blocks are documented below.
 
 `ips_settings` supports the following:
 
@@ -610,6 +614,7 @@ Must be set when "allocate-method" was selected to be "automatic".
 * `dhcp_mac_address` - (Optional) Calculated MAC address for DHCP allocation.
 Must be set when "allocate-method" was selected to be "automatic". 
 * `optional_parameters` - (Optional) This configuration applies to all Office Mode methods except Automatic (using DHCP) and ipassignment.conf entries which contain this data.optional_parameters blocks are documented below.
+* `manual_network_for_members` - (Computed) Manual network per cluster member. manual_network_for_members blocks are documented below.
 
 
 `custom_mode` supports the following:
@@ -1055,3 +1060,69 @@ Must be set when "use-second-backup-wins-server" is true and can not be set when
 
 * `gateway_fqdn_mode` - (Optional) Manual Fqdn.
 * `manual_fqdn` - (Optional) Zero Phishing gateway FQDN.
+
+`sdwan_settings` supports the following:
+
+* `dns_proxy_settings` - (Optional) DNS Proxy settings. dns_proxy_settings blocks are documented below.
+* `overlay_probing_settings` - (Optional) SD-WAN Overlay Probing Settings. overlay_probing_settings blocks are documented below.
+* `additional_data` - (Optional) Additional data as key-value pairs. additional_data blocks are documented below.
+
+`dns_proxy_settings` supports the following:
+
+* `dns_ttl` - (Optional) DNS TTL (seconds).
+* `enabled` - (Optional) Enable DNS Proxy.
+
+`overlay_probing_settings` supports the following:
+
+* `passive_overlay_probing` - (Optional) Enables or disables passive probing for overlay tunnels. Monitors actual traffic passing through the tunnel to measure packet loss, latency and jitter.
+* `on_demand_overlay_probing` - (Optional) On-demand overlay probing settings for overlay tunnels. on_demand_overlay_probing blocks are documented below.
+
+`on_demand_overlay_probing` supports the following:
+
+* `enabled` - (Optional) Enables or disables probing on demand for overlay tunnels.
+* `probe_when_idle` - (Optional) Determines whether probes should continue to be sent for idle tunnels.
+* `idle_probing_interval` - (Optional) Defines how often (in seconds) to collect performance metrics for tunnels without traffic. Valid values 180-3600.
+* `consider_as_idle_after` - (Optional) Specifies the number of seconds the tunnel has no actual traffic before it is considered idle. Valid values 40-3600.
+
+`additional_data` supports the following:
+
+* `key` - (Optional) Key name for the additional data item.
+* `value` - (Optional) Value for the additional data item.
+
+`network_access_settings` supports the following:
+
+* `assigned_circuits` - (Optional) List of assigned circuit objects identified by name or UID.
+* `static_nat_ipv4_address` - (Optional) Static NAT IPv4 address.
+* `static_nat_ipv6_address` - (Optional) Static NAT IPv6 address.
+* `next_hop_mode` - (Optional) Next hop selection method for IPv4 traffic. When set to 'custom' custom_next_hop_ipv4_address must be specified.
+* `custom_next_hop_ipv4_address` - (Optional) Custom next hop IPv4 address. Available only when next_hop_mode is 'custom'.
+* `next_hop_mode_ipv6` - (Optional) Next hop selection method for IPv6 traffic. When set to 'custom' custom_next_hop_ipv6_address must be specified.
+* `custom_next_hop_ipv6_address` - (Optional) Custom next hop IPv6 address. Available only when next_hop_mode_ipv6 is 'custom'.
+
+`sdwan_interface_settings` supports the following:
+
+* `download_bandwidth` - (Optional) Download bandwidth in Mbps.
+* `enable_download_bandwidth` - (Optional) Enable download bandwidth limit.
+* `enable_qos_download` - (Optional) Enable QoS for download traffic.
+* `enable_qos_upload` - (Optional) Enable QoS for upload traffic.
+* `enable_symmetric_return` - (Optional) Enable symmetric return routing.
+* `enable_upload_bandwidth` - (Optional) Enable upload bandwidth limit.
+* `upload_bandwidth` - (Optional) Upload bandwidth in Mbps.
+* `wan_link` - (Optional) WAN link object identified by name or UID.
+
+`interfaces` (of `members`) supports the following:
+
+* `member_override_network_access_settings` - (Optional) Enable cluster member to override advanced network configuration settings.
+* `override_network_access_settings` - (Optional) Override advanced network configuration settings. override_network_access_settings blocks are documented below.
+
+`override_network_access_settings` supports the following:
+
+* `next_hop_mode` - (Optional) Next hop selection method for IPv4 traffic. When set to 'custom' custom_next_hop_ipv4_address must be specified.
+* `custom_next_hop_ipv4_address` - (Optional) Custom next hop IPv4 address. Available only when next_hop_mode is 'custom'.
+* `next_hop_mode_ipv6` - (Optional) Next hop selection method for IPv6 traffic. When set to 'custom' custom_next_hop_ipv6_address must be specified.
+* `custom_next_hop_ipv6_address` - (Optional) Custom next hop IPv6 address. Available only when next_hop_mode_ipv6 is 'custom'.
+
+`manual_network_for_members` supports the following:
+
+* `member` - (Computed) Cluster member.
+* `network` - (Computed) Network object for this member's Office Mode IP pool.

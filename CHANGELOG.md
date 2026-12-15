@@ -1,3 +1,34 @@
+## 3.5.0 (December 14, 2026)
+
+ENHANCEMENTS
+* Add `terraform import` support to GAiA resources
+* Add `network_access_settings` and `sdwan_interface_settings` to `checkpoint_management_interface` resource and data source, and `member_override_network_access_settings` and `override_network_access_settings` to their `cluster_members`
+* Add `enable_sdwan`, `sdwan_settings` and interfaces `network_access_settings` and `sdwan_interface_settings` to `checkpoint_management_simple_gateway` resource and data source
+* Add `enable_sdwan`, `sdwan_settings`, interfaces `network_access_settings` and `sdwan_interface_settings`, members interfaces `member_override_network_access_settings` and `override_network_access_settings`, and office mode `manual_network_for_members` to `checkpoint_management_simple_cluster` resource and data source
+* Add `interfaces` `member_override_network_access_settings` and `override_network_access_settings` to `checkpoint_management_cluster_member` data source
+* Add `sd_wan` and `sd_wan_layer` to `checkpoint_management_package` resource
+
+FEATURES
+* **New Resource:** `checkpoint_management_dscp_service_class`
+* **New Resource:** `checkpoint_management_sdwan_nat`
+* **New Resource:** `checkpoint_management_sdwan_nat_gateway_settings`
+* **New Resource:** `checkpoint_management_sdwan_qos`
+* **New Resource:** `checkpoint_management_sdwan_rule`
+* **New Resource:** `checkpoint_management_sdwan_section`
+* **New Resource:** `checkpoint_management_wan_link`
+* **New Data Source:** `checkpoint_management_dscp_service_class`
+* **New Data Source:** `checkpoint_management_dscp_traffic_class`
+* **New Data Source:** `checkpoint_management_sdwan_layer`
+* **New Data Source:** `checkpoint_management_sdwan_nat`
+* **New Data Source:** `checkpoint_management_sdwan_nat_gateway_settings`
+* **New Data Source:** `checkpoint_management_sdwan_qos`
+* **New Data Source:** `checkpoint_management_sdwan_rule`
+* **New Data Source:** `checkpoint_management_sdwan_section`
+* **New Data Source:** `checkpoint_management_wan_link`
+
+BUG FIXES
+* Validate `service_resource` type before casting in `checkpoint_management_access_rule` resource and data source
+
 ## 3.4.0 (September 16, 2026)
 
 ENHANCEMENTS
