@@ -127,7 +127,6 @@ func resourceManagementSimpleGateway() *schema.Resource {
 			"sdwan_settings": {
 				Type:        schema.TypeList,
 				Optional:    true,
-				Computed:    true,
 				Description: "SD-WAN Settings.",
 				MaxItems:    1,
 				Elem: &schema.Resource{
@@ -135,7 +134,6 @@ func resourceManagementSimpleGateway() *schema.Resource {
 						"dns_proxy_settings": {
 							Type:        schema.TypeList,
 							Optional:    true,
-							Computed:    true,
 							Description: "DNS Proxy settings.",
 							MaxItems:    1,
 							Elem: &schema.Resource{
@@ -143,13 +141,11 @@ func resourceManagementSimpleGateway() *schema.Resource {
 									"dns_ttl": {
 										Type:        schema.TypeInt,
 										Optional:    true,
-										Computed:    true,
 										Description: "DNS TTL (seconds).",
 									},
 									"enabled": {
 										Type:        schema.TypeBool,
 										Optional:    true,
-										Computed:    true,
 										Description: "Enable DNS Proxy.",
 									},
 								},
@@ -158,7 +154,6 @@ func resourceManagementSimpleGateway() *schema.Resource {
 						"overlay_probing_settings": {
 							Type:        schema.TypeList,
 							Optional:    true,
-							Computed:    true,
 							Description: "SD-WAN Overlay Probing Settings.",
 							MaxItems:    1,
 							Elem: &schema.Resource{
@@ -166,13 +161,11 @@ func resourceManagementSimpleGateway() *schema.Resource {
 									"passive_overlay_probing": {
 										Type:        schema.TypeBool,
 										Optional:    true,
-										Computed:    true,
 										Description: "Enables or disables passive probing for overlay tunnels. Monitors actual traffic passing through the tunnel to measure packet loss, latency and jitter.",
 									},
 									"on_demand_overlay_probing": {
 										Type:        schema.TypeList,
 										Optional:    true,
-										Computed:    true,
 										Description: "On-demand overlay probing settings for overlay tunnels.",
 										MaxItems:    1,
 										Elem: &schema.Resource{
@@ -180,25 +173,21 @@ func resourceManagementSimpleGateway() *schema.Resource {
 												"enabled": {
 													Type:        schema.TypeBool,
 													Optional:    true,
-													Computed:    true,
 													Description: "Enables or disables probing on demand for overlay tunnels.",
 												},
 												"probe_when_idle": {
 													Type:        schema.TypeBool,
 													Optional:    true,
-													Computed:    true,
 													Description: "Determines whether probes should continue to be sent for idle tunnels.",
 												},
 												"idle_probing_interval": {
 													Type:        schema.TypeInt,
 													Optional:    true,
-													Computed:    true,
 													Description: "Defines how often (in seconds) to collect performance metrics for tunnels without traffic. Valid values 180-3600.",
 												},
 												"consider_as_idle_after": {
 													Type:        schema.TypeInt,
 													Optional:    true,
-													Computed:    true,
 													Description: "Specifies the number of seconds the tunnel has no actual traffic before it is considered idle. Valid values 40-3600.",
 												},
 											},
@@ -210,7 +199,6 @@ func resourceManagementSimpleGateway() *schema.Resource {
 						"additional_data": {
 							Type:        schema.TypeList,
 							Optional:    true,
-							Computed:    true,
 							Description: "Additional data as key-value pairs.",
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
@@ -1451,7 +1439,6 @@ func resourceManagementSimpleGateway() *schema.Resource {
 						"network_access_settings": {
 							Type:        schema.TypeList,
 							Optional:    true,
-							Computed:    true,
 							Description: "Advanced network configuration settings.",
 							MaxItems:    1,
 							Elem: &schema.Resource{
@@ -1459,7 +1446,6 @@ func resourceManagementSimpleGateway() *schema.Resource {
 									"assigned_circuits": {
 										Type:        schema.TypeSet,
 										Optional:    true,
-										Computed:    true,
 										Description: "List of assigned circuit objects identified by name or UID.",
 										Elem: &schema.Schema{
 											Type: schema.TypeString,
@@ -1468,37 +1454,31 @@ func resourceManagementSimpleGateway() *schema.Resource {
 									"static_nat_ipv4_address": {
 										Type:        schema.TypeString,
 										Optional:    true,
-										Computed:    true,
 										Description: "Static NAT IPv4 address.",
 									},
 									"static_nat_ipv6_address": {
 										Type:        schema.TypeString,
 										Optional:    true,
-										Computed:    true,
 										Description: "Static NAT IPv6 address.",
 									},
 									"next_hop_mode": {
 										Type:        schema.TypeString,
 										Optional:    true,
-										Computed:    true,
 										Description: "Next hop selection method for IPv4 traffic. When set to 'custom' custom_next_hop_ipv4_address must be specified.",
 									},
 									"custom_next_hop_ipv4_address": {
 										Type:        schema.TypeString,
 										Optional:    true,
-										Computed:    true,
 										Description: "Custom next hop IPv4 address. Available only when next_hop_mode is 'custom'.",
 									},
 									"next_hop_mode_ipv6": {
 										Type:        schema.TypeString,
 										Optional:    true,
-										Computed:    true,
 										Description: "Next hop selection method for IPv6 traffic. When set to 'custom' custom_next_hop_ipv6_address must be specified.",
 									},
 									"custom_next_hop_ipv6_address": {
 										Type:        schema.TypeString,
 										Optional:    true,
-										Computed:    true,
 										Description: "Custom next hop IPv6 address. Available only when next_hop_mode_ipv6 is 'custom'.",
 									},
 								},
@@ -1507,7 +1487,6 @@ func resourceManagementSimpleGateway() *schema.Resource {
 						"sdwan_interface_settings": {
 							Type:        schema.TypeList,
 							Optional:    true,
-							Computed:    true,
 							Description: "SD-WAN interface configuration settings.",
 							MaxItems:    1,
 							Elem: &schema.Resource{
@@ -1515,49 +1494,41 @@ func resourceManagementSimpleGateway() *schema.Resource {
 									"download_bandwidth": {
 										Type:        schema.TypeInt,
 										Optional:    true,
-										Computed:    true,
 										Description: "Download bandwidth in Mbps.",
 									},
 									"enable_download_bandwidth": {
 										Type:        schema.TypeBool,
 										Optional:    true,
-										Computed:    true,
 										Description: "Enable download bandwidth limit.",
 									},
 									"enable_qos_download": {
 										Type:        schema.TypeBool,
 										Optional:    true,
-										Computed:    true,
 										Description: "Enable QoS for download traffic.",
 									},
 									"enable_qos_upload": {
 										Type:        schema.TypeBool,
 										Optional:    true,
-										Computed:    true,
 										Description: "Enable QoS for upload traffic.",
 									},
 									"enable_symmetric_return": {
 										Type:        schema.TypeBool,
 										Optional:    true,
-										Computed:    true,
 										Description: "Enable symmetric return routing.",
 									},
 									"enable_upload_bandwidth": {
 										Type:        schema.TypeBool,
 										Optional:    true,
-										Computed:    true,
 										Description: "Enable upload bandwidth limit.",
 									},
 									"upload_bandwidth": {
 										Type:        schema.TypeInt,
 										Optional:    true,
-										Computed:    true,
 										Description: "Upload bandwidth in Mbps.",
 									},
 									"wan_link": {
 										Type:        schema.TypeString,
 										Optional:    true,
-										Computed:    true,
 										Description: "WAN link object identified by name or UID.",
 									},
 								},
