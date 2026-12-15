@@ -215,7 +215,6 @@ func resourceManagementInterface() *schema.Resource {
 						"custom_next_hop_ipv4_address": {
 							Type:        schema.TypeString,
 							Optional:    true,
-							Computed:    true,
 							Description: "Custom next hop IPv4 address. Available only when next_hop_mode is 'custom'.",
 						},
 						"next_hop_mode_ipv6": {
