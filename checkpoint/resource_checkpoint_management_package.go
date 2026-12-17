@@ -331,8 +331,8 @@ func readManagementPackage(d *schema.ResourceData, m interface{}) error {
 		_ = d.Set("sd_wan", v)
 	}
 	
-	if v := _package["sd-wan-layer"]; v != nil {
-		_ = d.Set("sd_wan_layer", v.(map[string]interface{})["name"])
+	if v, ok := _package["sd-wan-layer"].(map[string]interface{}); ok {
+		_ = d.Set("sd_wan_layer", v["name"])
 	}
 
 	if _package["tags"] != nil {

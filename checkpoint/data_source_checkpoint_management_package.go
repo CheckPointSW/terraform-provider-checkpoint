@@ -406,8 +406,8 @@ func dataSourceManagementPackageRead(d *schema.ResourceData, m interface{}) erro
 		_ = d.Set("installation_targets_revision", installationTargetsRevisionListState)
 	}
 
-	if v := _package["sd-wan-layer"]; v != nil {
-		_ = d.Set("sd_wan_layer", v.(map[string]interface{})["name"])
+	if v, ok := _package["sd-wan-layer"].(map[string]interface{}); ok {
+		_ = d.Set("sd_wan_layer", v["name"])
 	}
 
 	return nil

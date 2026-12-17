@@ -3874,11 +3874,11 @@ func dataSourceManagementSimpleGatewayRead(d *schema.ResourceData, m interface{}
 					if v, _ := outboundCertificateMap["override-profile"]; v != nil {
 						outboundCertificateMapToReturn["override_profile"] = v
 					}
-					if v, _ := outboundCertificateMap["profile-value"]; v != nil {
-						outboundCertificateMapToReturn["profile_value"] = v.(map[string]interface{})["name"]
+					if v, ok := outboundCertificateMap["profile-value"].(map[string]interface{}); ok {
+						outboundCertificateMapToReturn["profile_value"] = v["name"]
 					}
-					if v, _ := outboundCertificateMap["value"]; v != nil {
-						outboundCertificateMapToReturn["value"] = v.(map[string]interface{})["name"]
+					if v, ok := outboundCertificateMap["value"].(map[string]interface{}); ok {
+						outboundCertificateMapToReturn["value"] = v["name"]
 					}
 					httpsInspectionMapToReturn["outbound_certificate"] = []interface{}{outboundCertificateMapToReturn}
 				}

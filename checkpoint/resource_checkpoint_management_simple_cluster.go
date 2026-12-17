@@ -5809,8 +5809,8 @@ func readManagementSimpleCluster(d *schema.ResourceData, m interface{}) error {
 					if v, _ := outboundCertificateMap["override-profile"]; v != nil {
 						outboundCertificateMapToReturn["override_profile"] = v
 					}
-					if v, _ := outboundCertificateMap["value"]; v != nil {
-						outboundCertificateMapToReturn["value"] = v.(map[string]interface{})["name"]
+					if v, ok := outboundCertificateMap["value"].(map[string]interface{}); ok {
+						outboundCertificateMapToReturn["value"] = v["name"]
 					}
 					httpsInspectionMapToReturn["outbound_certificate"] = []interface{}{outboundCertificateMapToReturn}
 				}
